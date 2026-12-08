@@ -1,0 +1,4 @@
+# The site is a single static page; no build step needed.
+[build]
+  publish = "."
+  command = ""
