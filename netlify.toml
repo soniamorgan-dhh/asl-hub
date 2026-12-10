@@ -1,4 +1,17 @@
-# The site is a single static page; no build step needed.
+# Netlify builds the app from source. Deploy previews (free) are the test copy.
 [build]
-  publish = "."
-  command = ""
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/version.json"
+  [headers.values]
+    Cache-Control = "no-store"
