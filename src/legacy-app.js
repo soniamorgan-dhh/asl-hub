@@ -56,6 +56,7 @@ const P = {
 };
 /* A realistic open hand (palm facing out, fingers apart, thumb to the side) for the app logo. */
 const HAND_REAL = '<g fill="#1F2430" stroke="#1F2430" stroke-width="1.6" stroke-linejoin="round"><rect x="7.4" y="10.6" width="10.2" height="9.6" rx="4"/><rect x="8.9" y="17" width="7.2" height="7" rx="1.5"/><rect x="7.5" y="4.3" width="2.4" height="9" rx="1.2" transform="rotate(-7 8.7 12.5)"/><rect x="10.1" y="2.6" width="2.5" height="10.5" rx="1.25" transform="rotate(-1.5 11.35 12.5)"/><rect x="12.8" y="3.4" width="2.4" height="9.6" rx="1.2" transform="rotate(4 14 12.5)"/><rect x="15.3" y="5.9" width="2.1" height="7.6" rx="1.05" transform="rotate(11 16.35 13)"/><rect x="7.3" y="9.2" width="2.6" height="8.2" rx="1.3" transform="rotate(-48 8.6 16.2)"/></g><g fill="#FFFFFF"><rect x="7.4" y="10.6" width="10.2" height="9.6" rx="4"/><rect x="8.9" y="17" width="7.2" height="7" rx="1.5"/><rect x="7.5" y="4.3" width="2.4" height="9" rx="1.2" transform="rotate(-7 8.7 12.5)"/><rect x="10.1" y="2.6" width="2.5" height="10.5" rx="1.25" transform="rotate(-1.5 11.35 12.5)"/><rect x="12.8" y="3.4" width="2.4" height="9.6" rx="1.2" transform="rotate(4 14 12.5)"/><rect x="15.3" y="5.9" width="2.1" height="7.6" rx="1.05" transform="rotate(11 16.35 13)"/><rect x="7.3" y="9.2" width="2.6" height="8.2" rx="1.3" transform="rotate(-48 8.6 16.2)"/></g><path d="M9.6 14.2c.9 1.6 1.2 3.3 1 4.9" fill="none" stroke="#C9CDD6" stroke-width=".55" stroke-linecap="round"/>';
+const teacherPic = (s = 24) => `<img class="teacherpic" src="/img/teacher.png" alt="" width="${s}" height="${s}">`;
 const handLogo = (s = 26) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${HAND_REAL}</svg>`;
 const icon = (n, s = 24) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
 
@@ -291,7 +292,7 @@ function topbar() {
     const tab = (id, label, ic, act, extra = '') => `<button class="tab ${sec === id ? 'on' : ''}" data-act="${act}" ${sec === id ? 'aria-current="page"' : ''}>${icon(ic, 20)}${label}${extra}</button>`;
     const n = reviewCount();
     return `<header class="top grownbar">
-    <div class="brand"><span class="logo">${icon('teacher', 26)}</span><div><div class="bt">Teacher Portal</div>${pr ? `<div class="bs">Open: ${esc(pr.name)}</div>` : ''}</div></div>
+    <div class="brand"><span class="logo logoimg">${teacherPic(44)}</span><div><div class="bt">Teacher Portal</div>${pr ? `<div class="bs">Open: ${esc(pr.name)}</div>` : ''}</div></div>
     <nav class="tabs" aria-label="Grown-up">${tab('manage', 'Manage', 'hand', 'go-manage')}${tab('review', 'Review', 'check', 'go-review', n ? ` <span class="badge" aria-label="${n} waiting">${n}</span>` : '')}${tab('slt', 'Tracking', 'chart', 'go-slt')}${tab('settings', 'Settings &amp; backups', 'gear', 'go-settings')}</nav>
     <div class="stumenu-wrap">
       <button class="studentsbtn" data-act="student-menu" aria-label="Students menu" aria-expanded="${S.stuMenu ? 'true' : 'false'}"><img src="/img/student.png" alt="" width="44" height="44"><span>Students</span>${icon('chevron', 18)}</button>
@@ -309,7 +310,7 @@ function topbar() {
     ${showNav ? `<div class="row studentnav">
       <button class="navbig who" data-act="switch-student" aria-label="Switch student">${avatar(pr, 40)}</button>
     </div>` : ''}
-    <button class="lockbtn" data-act="grown-enter" aria-label="Teacher Portal" title="Teacher Portal">${icon('teacher', 22)}<span>Teacher Portal</span></button>
+    <button class="lockbtn" data-act="grown-enter" aria-label="Teacher Portal" title="Teacher Portal">${teacherPic(24)}<span>Teacher Portal</span></button>
   </header>`;
 }
 function netLabel() { return navigator.onLine ? `${icon('wifi', 16)} Saved on this device` : `${icon('wifioff', 16)} Offline · still saving`; }
@@ -392,7 +393,7 @@ function viewWord() {
         <button class="capbtn" data-act="add-ver" data-kind="video">${icon('video', 32)}Video</button>
       </div>
       <button class="btn blue big" data-act="to-project">${icon('folder')} Use in a project${inProjects ? ` <small>(in ${inProjects})</small>` : ''}</button>
-      <details class="adult"><summary>${icon('teacher', 18)} Grown-up tools</summary>
+      <details class="adult"><summary>${teacherPic(24)} Grown-up tools</summary>
         <div class="stack" style="margin-top:10px">
           <button class="btn ghost" data-act="focus-toggle">${icon('star')} ${w.focus ? 'Take off This week' : 'Star for This week'}</button>
           <button class="btn ghost" data-act="log-word">${icon('chart')} Log spontaneous use${uses ? ` <small>(${uses} logged)</small>` : ''}</button>
@@ -1643,7 +1644,7 @@ function viewPhrase() {
     <button class="btn" data-act="ph-send">${icon('plus')} Send as a message</button>
     ${ph.checked ? `<div class="ok">${icon('check', 16)} Teacher checked</div>` : ''}
     ${known.length ? `<div class="lbl">Words in my dictionary</div><div class="chips">${known.map((w) => `<button class="chip" data-act="open" data-id="${w.id}">${esc(fmtWord(w.word))}</button>`).join('')}</div>` : ''}
-    <details class="adult"><summary>${icon('teacher', 18)} Grown-up tools</summary><div class="stack" style="margin-top:10px">
+    <details class="adult"><summary>${teacherPic(24)} Grown-up tools</summary><div class="stack" style="margin-top:10px">
       <button class="btn ghost" data-act="ph-check">${icon('check')} ${ph.checked ? 'Remove teacher check' : 'Mark teacher checked'}</button>
       <button class="btn ghost" data-act="ph-edit">${icon('pencil')} Change the words</button>
       <button class="btn ghost" data-act="ph-share">${icon('upload')} Share or save the video</button>
@@ -1961,7 +1962,7 @@ document.addEventListener('click', async (e) => {
     case 'msg-adult': if (await adult()) composeMessage({ fromAdult: true }); break;
     case 'msg-view': {
       const m = S.messages.find((x) => x.id === b.dataset.id); if (!m || !m.mediaId) return;
-      const el = openLayer(`<div class="sheet"><h2>${esc(senderOf(m).name)}</h2><div class="bigcard"><div class="media k-${m.kind}">${m.kind === 'video' ? `<video controls playsinline autoplay muted data-media="${m.mediaId}"></video>` : `<img alt="" data-media="${m.mediaId}">`}</div>${m.text ? `<div class="cw" style="font-size:1.5rem">${esc(m.text)}</div>` : ''}</div><div class="row"><button class="btn ghost" data-m="share">${icon('teacher', 18)} Grown-up: share or save</button><button class="btn" data-m="close">Close</button></div></div>`);
+      const el = openLayer(`<div class="sheet"><h2>${esc(senderOf(m).name)}</h2><div class="bigcard"><div class="media k-${m.kind}">${m.kind === 'video' ? `<video controls playsinline autoplay muted data-media="${m.mediaId}"></video>` : `<img alt="" data-media="${m.mediaId}">`}</div>${m.text ? `<div class="cw" style="font-size:1.5rem">${esc(m.text)}</div>` : ''}</div><div class="row"><button class="btn ghost" data-m="share">${teacherPic(24)} Grown-up: share or save</button><button class="btn" data-m="close">Close</button></div></div>`);
       hydrate(el);
       el.addEventListener('click', async (ev) => {
         if (ev.target === el) return closeLayer(el);

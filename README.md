@@ -67,4 +67,5 @@ Never commit student names, videos, backups or other student information. Test d
 - **No Home button.** Student pages have a Back button to the main page instead.
 - **Setups use the ECC levels:** Early, Emerging, Intermediate and Advanced signer, each matched to a CASLLS stage
   (Pre-Verbal, Pre-Sentence, Simple Sentence, Complex Sentence) and the ECC ASL Development subskills. Saved setups keep working.
+- **One teacher picture everywhere** (Teacher button, Teacher Portal logo and button, Grown-up tools).
 - **Message board** on the student's main page, with a twinkling star for new messages, instead of a Messages tile.
