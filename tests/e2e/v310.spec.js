@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { students } from './start.js';
 import { seedV2 } from '../fixture-v2.js';
 
 // v3.10 edits from the teacher: Teacher Portal button, Home button, card picture choice,
@@ -8,6 +9,7 @@ async function seeded(page) {
   await page.goto('/__seed');
   await page.evaluate(`(${seedV2.toString()})(indexedDB)`);
   await page.goto('/');
+  await students(page);
   await page.getByRole('button', { name: 'Demo Student A' }).click();
   await expect(page.locator('h1.hi')).toBeVisible();
 }

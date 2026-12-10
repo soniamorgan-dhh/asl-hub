@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { students } from './start.js';
 import { seedV2 } from '../fixture-v2.js';
 import { readFileSync } from 'node:fs';
 
@@ -8,6 +9,7 @@ test('Back up saves a real .zip that any computer can open', async ({ page, brow
   await page.goto('/__seed');
   await page.evaluate(`(${seedV2.toString()})(indexedDB)`);
   await page.goto('/');
+  await students(page);
   await page.getByText('Demo Student A').click();
   await page.getByRole('button', { name: 'Teacher Portal' }).click();
   await page.locator('input.bigin').fill('1234'); await page.locator('input.bigin').press('Enter');

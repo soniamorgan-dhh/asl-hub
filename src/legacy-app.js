@@ -210,9 +210,10 @@ async function load(keepId) {
     S.profiles = profiles || [];
     await migrateProfiles(kv);
     S.messages = await getAll('messages');
-    // The app always opens on "Who is signing?" so each student taps their own picture.
+    // The app opens on the launch screen: My ASL Hub logo, then Students or Teacher.
+    // Students then go to "Who is signing?" and tap their own picture.
     const start = keepId && profileById(keepId) ? keepId : null;
-    if (start) await activateProfile(start); else { S.profileId = null; S.route = { name: 'who' }; }
+    if (start) await activateProfile(start); else { S.profileId = null; S.route = { name: window.top === window.self ? 'start' : 'who' }; }
   } catch (e) { S.dbError = String(e && e.message || e); }
   applySettings();
   render();
@@ -290,14 +291,15 @@ function topbar() {
     const n = reviewCount();
     return `<header class="top grownbar">
     <div class="brand"><span class="logo">${icon('teacher', 26)}</span><div><div class="bt">Teacher Portal</div>${pr ? `<div class="bs">Open: ${esc(pr.name)}</div>` : ''}</div></div>
+    <button class="navbig homebtn ${r === 'manage' ? 'on' : ''}" data-act="go-manage" aria-label="Home">${icon('home', 26)}<span>Home</span></button>
     <nav class="tabs" aria-label="Grown-up">${tab('manage', 'Manage', 'hand', 'go-manage')}${tab('review', 'Review', 'check', 'go-review', n ? ` <span class="badge" aria-label="${n} waiting">${n}</span>` : '')}${tab('slt', 'Tracking', 'chart', 'go-slt')}${tab('settings', 'Settings &amp; backups', 'gear', 'go-settings')}</nav>
-    <button class="btn primary" data-act="grown-exit">${icon('back', 20)} Back to ${pr ? esc(pr.name) : 'students'}</button>
+    <button class="btn primary" data-act="grown-exit">${icon('back', 20)} ${pr ? `Back to ${esc(pr.name)}` : 'Leave Teacher Portal'}</button>
     ${net}
   </header>`;
   }
   const showNav = r !== 'who' && !!pr;
   return `<header class="top">
-    <div class="brand"><span class="logo">${handLogo(30)}</span><div><div class="bt">My ASL Hub</div></div></div>
+    <div class="brand"><span class="logo logoimg"><img src="/img/mark.png" alt="" width="44" height="44"></span><div><div class="bt">My ASL Hub</div></div></div>
     ${showNav ? `<div class="row studentnav">
       <button class="navbig homebtn ${r === 'home' ? 'on' : ''}" data-act="go-home" aria-label="Home" ${r === 'home' ? 'aria-current="page"' : ''}>${icon('home', 30)}<span>Home</span></button>
       <button class="navbig who" data-act="switch-student" aria-label="Switch student">${avatar(pr, 40)}</button>
@@ -312,8 +314,8 @@ function render() {
   const r = S.route.name;
   let html;
   if (S.dbError) html = `<div class="panel"><h2>Saving is turned off</h2><p>This browser blocked storage (${esc(S.dbError)}). If this is a private window, open the app in a normal window.</p></div>`;
-  else html = ({ who: viewWho, home: viewHome, dict: viewDict, word: viewWord, new: viewNew, phrases: viewPhrases, phrase: viewPhrase, practice: viewPractice, review: viewReview, manage: viewManage, messages: viewMessages, projects: viewProjects, project: viewProject, slt: viewSlt, sltNew: viewSltNew, sltQuick: viewSltQuick, settings: viewSettings }[r] || viewHome)();
-  $('#app').innerHTML = (SANDBOX ? `<div class="sandboxbar">${window.top === window.self ? 'Practice copy · made-up students · <a href="/">Back to my app</a>' : 'Test copy · made-up students'}</div>` : '') + topbar() + `<main id="main">${S.grown ? backupBanner() : ''}${html}</main>` + devkitButton();
+  else html = ({ start: viewStart, who: viewWho, home: viewHome, dict: viewDict, word: viewWord, new: viewNew, phrases: viewPhrases, phrase: viewPhrase, practice: viewPractice, review: viewReview, manage: viewManage, messages: viewMessages, projects: viewProjects, project: viewProject, slt: viewSlt, sltNew: viewSltNew, sltQuick: viewSltQuick, settings: viewSettings }[r] || viewHome)();
+  $('#app').innerHTML = (SANDBOX ? `<div class="sandboxbar">${window.top === window.self ? 'Practice copy · made-up students · <a href="/">Back to my app</a>' : 'Test copy · made-up students'}</div>` : '') + (r === 'start' ? '' : topbar()) + `<main id="main" class="${r === 'start' ? 'launchmain' : ''}">${S.grown ? backupBanner() : ''}${html}</main>` + devkitButton();
   hydrate($('#app'));
   if (r === 'settings') fillStorageInfo();
   if (r === 'messages') markRead();
@@ -1353,8 +1355,19 @@ async function shareBlob(blob, filename, text) {
 }
 
 /* ----- who is signing ----- */
+function viewStart() {
+  return `<div class="launch">
+    <img class="launchlogo" src="/img/logo.png" alt="My ASL Hub" width="360" height="360">
+    <div class="launchbtns">
+      <button class="launchbtn students" data-act="go-who"><img src="/img/student.png" alt="" width="150" height="178"><span>Students</span></button>
+      <button class="launchbtn teacher" data-act="teacher-start"><img src="/img/teacher.png" alt="" width="150" height="194"><span>Teacher</span></button>
+    </div>
+  </div>`;
+}
 function viewWho() {
-  return `<div class="stack" style="align-items:center;margin-top:24px;text-align:center"><h1>Who is signing?</h1>
+  return `<div class="stack" style="align-items:center;margin-top:24px;text-align:center">
+    ${window.top === window.self ? `<button class="btn ghost backstart" data-act="go-start">${icon('back', 20)} Back</button>` : ''}
+    <h1>Who is signing?</h1>
     <div class="whogrid">${S.profiles.map((p) => `<button class="whobtn" data-act="pick-student" data-id="${p.id}">${avatar(p, 96)}<span>${esc(p.name)}</span></button>`).join('')}
 </div></div>`;
 }
@@ -1877,7 +1890,10 @@ document.addEventListener('click', async (e) => {
     case 'grown-enter':
     case 'go-review': if (await adult()) { S.grown = true; S.review = { attempts: await getAll('attempts') }; go({ name: 'review' }); } break;
     case 'go-manage': if (await adult()) { S.grown = true; go({ name: 'manage' }); } break;
-    case 'grown-exit': S.grown = false; S.adultUntil = 0; go({ name: me() ? 'home' : 'who' }); break;
+    case 'grown-exit': S.grown = false; S.adultUntil = 0; go({ name: me() ? 'home' : 'start' }); break;
+    case 'go-start': S.grown = false; S.adultUntil = 0; S.profileId = null; go({ name: 'start' }); break;
+    case 'go-who': go({ name: 'who' }); break;
+    case 'teacher-start': if (await adult()) { S.grown = true; go({ name: 'manage' }); } break;
     case 'go-messages': go({ name: 'messages' }); break;
     case 'selfcheck': openTester(); break;
     case 'tour': runTour(); break;
@@ -2273,7 +2289,7 @@ const BOOTED = Date.now();
 let applyUpdate = null; let stale = null; let swReg = null;
 function safeMoment() {
   if ($$('#layers > .layer').length || (S.draft && S.draft.pending) || (S.sltDraft && S.sltDraft.media)) return false;
-  return document.visibilityState === 'hidden' || Date.now() - BOOTED < 15000 || S.route.name === 'who';
+  return document.visibilityState === 'hidden' || Date.now() - BOOTED < 15000 || S.route.name === 'who' || S.route.name === 'start';
 }
 async function hardRefresh(build) {
   const key = 'hub-refreshed-' + build;

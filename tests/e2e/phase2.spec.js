@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { students } from './start.js';
 import { seedV2, snapshot } from '../fixture-v2.js';
 
 async function seeded(page) {
@@ -6,6 +7,7 @@ async function seeded(page) {
   await page.goto('/__seed');
   await page.evaluate(`(${seedV2.toString()})(indexedDB)`);
   await page.goto('/');
+  await students(page);
 }
 const snap = (page) => page.evaluate(`(${snapshot.toString()})(indexedDB)`);
 async function unlock(page, pin = '1234') {

@@ -54,3 +54,10 @@ Never commit student names, videos, backups or other student information. Test d
 - **Opens on "Who is signing?"** every time, so each student taps their own picture. The student button in the top bar goes back to it.
 - **New look:** soft jewel tones (sapphire, dusty teal, plum, amber) on a pale pearl background, softer borders and more space. One very readable font everywhere (Atkinson Hyperlegible Next). Each Home tile has its own colour.
 - Messages tile icon fixed (it was blank).
+
+## v3.12 (Dec 2026, test copy)
+- **Launch screen:** the app opens on the My ASL Hub logo with two big buttons, **Students** and **Teacher**.
+  Students goes to "Who is signing?" (with a Back button to the launch screen). Teacher asks for the PIN, then opens the Teacher Portal on Manage.
+- **Home buttons:** a student's Home goes to their own main page. In the Teacher Portal, Home goes to Manage.
+  "Leave Teacher Portal" goes back to the launch screen when no student is open.
+- **New logo** in the top bar and as the iPad home-screen icon. Pictures are in `public/img/` (the teacher's own Canva art).

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { students } from './start.js';
 
 // Walks the main screens on a fresh device (no PIN set yet), to catch anything that broke.
 test('fresh device: draw a word, visit every student and grown-up screen with no errors', async ({ page }) => {
@@ -6,6 +7,7 @@ test('fresh device: draw a word, visit every student and grown-up screen with no
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/');
+  await students(page);
   // The app always opens on "Who is signing?", even with one student.
   await expect(page.getByRole('heading', { name: 'Who is signing?' })).toBeVisible();
   await page.locator('[data-act="pick-student"]').first().click();
