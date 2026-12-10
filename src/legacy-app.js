@@ -48,6 +48,7 @@ const P = {
   wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/>',
   wifioff: '<path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M14 10.3A10 10 0 0 1 19 13M2 9a15 15 0 0 1 5.5-3.4M12 5a15 15 0 0 1 10 4"/><circle cx="12" cy="20" r="1"/>',
   hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V3.5a1.5 1.5 0 0 1 3 0V11M14 11V5a1.5 1.5 0 0 1 3 0v8M8 13l-1.6-1.8a1.6 1.6 0 0 0-2.4 2.1L8 19a5 5 0 0 0 4 2h1a5 5 0 0 0 5-5v-3"/>',
+  sentence: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4v-4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',
   // Teacher Portal: a teacher pointing at a board
   teacher: '<rect x="10" y="3" width="11" height="8" rx="1"/><circle cx="6" cy="7" r="2.3"/><path d="M2.5 21v-5a3.5 3.5 0 0 1 3.5-3.5h0a3.5 3.5 0 0 1 3.5 3.5v5"/><path d="M8.5 13.5l5-5"/>',
   home: '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>'
@@ -81,7 +82,7 @@ const DEFAULTS = {
   mirrorPreview: true, captions: true, wordCase: 'lower', hand: 'right', lastBackup: null, phraseLength: 20, practicePic: true, practicePrint: true, practiceCount: 5, hidePrint: false
 };
 const PROFILE_KEYS = ['textSize', 'highContrast', 'reduceMotion', 'celebrate', 'countdown', 'flashCue', 'recordSound', 'videoLength', 'phraseLength', 'mirrorPreview', 'captions', 'wordCase', 'hand', 'practicePic', 'practicePrint', 'practiceCount', 'hidePrint'];
-const PCOLORS = ['#B85C14', '#2F5BD3', '#1E7A4F', '#7A3EB0', '#B42318', '#0B6E7A', '#8A5A00', '#B0125A'];
+const PCOLORS = ['#2B4C9B', '#19706E', '#7A3B74', '#A3243B', '#1B7350', '#8A5A00', '#4B3F9E', '#9C3D5A'];
 const STORES = ['words', 'media', 'projects', 'slt', 'kv', 'profiles', 'phrases', 'messages', 'attempts'];
 const NUMERIC = new Set(['countdown', 'videoLength', 'phraseLength', 'practiceCount']);
 
@@ -209,7 +210,8 @@ async function load(keepId) {
     S.profiles = profiles || [];
     await migrateProfiles(kv);
     S.messages = await getAll('messages');
-    const start = keepId && profileById(keepId) ? keepId : (S.profiles.length === 1 ? S.profiles[0].id : null);
+    // The app always opens on "Who is signing?" so each student taps their own picture.
+    const start = keepId && profileById(keepId) ? keepId : null;
     if (start) await activateProfile(start); else { S.profileId = null; S.route = { name: 'who' }; }
   } catch (e) { S.dbError = String(e && e.message || e); }
   applySettings();
@@ -298,7 +300,7 @@ function topbar() {
     <div class="brand"><span class="logo">${handLogo(30)}</span><div><div class="bt">My ASL Hub</div></div></div>
     ${showNav ? `<div class="row studentnav">
       <button class="navbig homebtn ${r === 'home' ? 'on' : ''}" data-act="go-home" aria-label="Home" ${r === 'home' ? 'aria-current="page"' : ''}>${icon('home', 30)}<span>Home</span></button>
-      <button class="navbig who" data-act="switch-student" aria-label="${S.profiles.length > 1 ? 'Switch student' : esc(pr.name)}" ${S.profiles.length > 1 ? '' : 'disabled'}>${avatar(pr, 40)}</button>
+      <button class="navbig who" data-act="switch-student" aria-label="Switch student">${avatar(pr, 40)}</button>
     </div>` : ''}
     <button class="lockbtn" data-act="grown-enter" aria-label="Teacher Portal" title="Teacher Portal">${icon('teacher', 22)}<span>Teacher Portal</span></button>
   </header>`;
@@ -1316,7 +1318,10 @@ document.addEventListener('click', (e) => {
 /* ================= My ASL Hub: students, home, messages, phrases, practice ================= */
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const initialOf = (n) => (String(n || '?').trim()[0] || '?').toUpperCase();
-const avatar = (p, size = 48) => `<span class="avatar ${p.photoId ? 'hasphoto' : ''}" style="width:${size}px;height:${size}px;background:${p.color || '#4E5565'};font-size:${Math.round(size * 0.5)}px" aria-hidden="true">${p.photoId ? `<img alt="" data-media="${p.photoId}">` : esc(initialOf(p.name))}</span>`;
+/* Older student colours shown in the matching new jewel tone (the saved colour is not changed). */
+const OLD_COLOR = { '#B85C14': '#2B4C9B', '#2F5BD3': '#19706E', '#1E7A4F': '#7A3B74', '#7A3EB0': '#A3243B', '#B42318': '#1B7350', '#0B6E7A': '#8A5A00', '#B0125A': '#9C3D5A' };
+const jewel = (c) => OLD_COLOR[String(c || '').toUpperCase()] || c || '#575371';
+const avatar = (p, size = 48) => `<span class="avatar ${p.photoId ? 'hasphoto' : ''}" style="width:${size}px;height:${size}px;background:${jewel(p.color)};font-size:${Math.round(size * 0.5)}px" aria-hidden="true">${p.photoId ? `<img alt="" data-media="${p.photoId}">` : esc(initialOf(p.name))}</span>`;
 /* A student's own picture. It is saved on this device only, like every other picture. */
 async function setStudentPhoto(pr, how) {
   let blob = null;
@@ -1451,7 +1456,7 @@ const showsMessages = (pr) => !pr || !pr.prefs || pr.prefs.showMessages !== fals
 function viewHome() {
   const pr = me();
   const unread = visibleMessages().filter((m) => m.fromId !== S.profileId && !(m.readBy && m.readBy[S.profileId])).length;
-  const tile = (act, ic, title, extra = '') => `<button class="bigtile" data-act="${act}" aria-label="${title}"><span class="bigtile-ic">${icon(ic, 64)}</span><span class="bigtile-t">${title}</span>${extra}</button>`;
+  const tile = (act, ic, title, extra = '') => `<button class="bigtile" data-act="${act}" aria-label="${title}"><span class="bigtile-ic">${icon(ic, 56)}</span><span class="bigtile-t">${title}</span>${extra}</button>`;
   const tiles = [
     tile('go-dict', 'book', 'My Dictionary'),
     tile('go-practice', 'star', 'Practice', unseenFeedback().filter((a) => a.feedbackMediaId).length ? `<span class="badge big" aria-label="Teacher feedback to watch">${icon('play', 22)}</span>` : ''),
@@ -1906,7 +1911,7 @@ document.addEventListener('click', async (e) => {
     }
     case 'student-photo': { if (!(await adult())) return; const pr = profileById(b.dataset.id); if (pr && await setStudentPhoto(pr, 'camera')) render(); break; }
     case 'student-photo-clear': { if (!(await adult())) return; const pr = profileById(b.dataset.id); if (pr) { await clearStudentPhoto(pr); render(); } break; }
-    case 'switch-student': if (S.profiles.length < 2) break; S.adultUntil = 0; S.grown = false; S.route = { name: 'who' }; render(); break;
+    case 'switch-student': S.adultUntil = 0; S.grown = false; S.route = { name: 'who' }; render(); break;
     case 'pick-student': S.adultUntil = 0; S.grown = false; await activateProfile(b.dataset.id); render(); window.scrollTo(0, 0); break;
     case 'add-student': await addStudent(); break;
     case 'rename-student': {

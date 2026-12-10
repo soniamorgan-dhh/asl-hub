@@ -3,7 +3,7 @@
  * The report holds no names or student data, so it is safe to paste back to Claude. */
 import { DB_VERSION, getMeta, openDB } from './db.js';
 
-export const APP_VERSION = '3.10.1 (Manage tab first)';
+export const APP_VERSION = '3.11.0 (new look, opens on Who is signing?)';
 const TEST_DB = 'asl-hub-selfcheck';
 
 const ok = (detail) => ({ status: 'pass', detail });
@@ -31,7 +31,7 @@ export function checks({ videoBps, pickMime, camera = true }) {
       if (!navigator.serviceWorker.controller) return warn('Not ready yet. Close the app and open it again while online.');
       const urls = [];
       for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) urls.push(new URL(r.url).pathname);
-      const need = [['the page', /\/index\.html$/], ['the app code', /\/assets\/index-.*\.js$/], ['the styles', /\/assets\/index-.*\.css$/], ['the main font', /atkinson-hyperlegible-latin-400/], ['the heading font', /fredoka-latin-600/]];
+      const need = [['the page', /\/index\.html$/], ['the app code', /\/assets\/index-.*\.js$/], ['the styles', /\/assets\/index-.*\.css$/], ['the main font', /atkinson-hyperlegible-next-latin-400/], ['the heading font', /atkinson-hyperlegible-next-latin-700/]];
       const missing = need.filter(([, re]) => !urls.some((u) => re.test(u))).map(([n]) => n);
       return missing.length ? bad('Missing from the offline copy: ' + missing.join(', ') + '.') : ok(`All ${urls.length} files are saved for offline use.`);
     } },
@@ -69,9 +69,9 @@ export function checks({ videoBps, pickMime, camera = true }) {
       return v.pinHash ? ok('A PIN is set and stored scrambled, not as plain text.') : warn('No PIN is set, so students can open the grown-up area.');
     } },
     { id: 'fonts', name: 'Easy-to-read fonts loaded', run: async () => {
-      const a = (await document.fonts.load('16px "Atkinson Hyperlegible"')).length > 0;
-      const f = (await document.fonts.load('600 16px "Fredoka"')).length > 0;
-      return a && f ? ok('Atkinson Hyperlegible and Fredoka are loaded from the app itself.') : bad(`Missing: ${[!a && 'Atkinson Hyperlegible', !f && 'Fredoka'].filter(Boolean).join(', ')}.`);
+      const a = (await document.fonts.load('16px "Atkinson Hyperlegible Next"')).length > 0;
+      const f = (await document.fonts.load('700 16px "Atkinson Hyperlegible Next"')).length > 0;
+      return a && f ? ok('Atkinson Hyperlegible Next (regular and bold) is loaded from the app itself.') : bad(`Missing: ${[!a && 'regular text', !f && 'bold headings'].filter(Boolean).join(', ')}.`);
     } },
     { id: 'private', name: 'Nothing sent off the device', run: async () => {
       const outside = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => { try { return new URL(u).origin !== location.origin && !u.startsWith('blob:') && !u.startsWith('data:'); } catch (e) { return false; } });

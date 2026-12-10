@@ -49,3 +49,8 @@ Never commit student names, videos, backups or other student information. Test d
 - **Own pictures first:** Choose a picture, Paste and Take a photo come before Built-in pictures.
 - **Manage is the first tab** in the Teacher Portal.
 - **Signer wording:** setups are Emerging signer, Developing signer and Older student. "Signing hand" is now "Dominant hand".
+
+## v3.11 (Dec 2026, test copy)
+- **Opens on "Who is signing?"** every time, so each student taps their own picture. The student button in the top bar goes back to it.
+- **New look:** soft jewel tones (sapphire, dusty teal, plum, amber) on a pale pearl background, softer borders and more space. One very readable font everywhere (Atkinson Hyperlegible Next). Each Home tile has its own colour.
+- Messages tile icon fixed (it was blank).

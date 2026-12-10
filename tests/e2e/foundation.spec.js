@@ -72,8 +72,8 @@ test('3. works offline after the first visit, with bundled fonts', async ({ page
   expect(cached).toContain('/index.html');
   expect(cached.some((u) => /\/assets\/index-.*\.js$/.test(u))).toBe(true);
   expect(cached.some((u) => /\/assets\/index-.*\.css$/.test(u))).toBe(true);
-  expect(cached.some((u) => /atkinson-hyperlegible-latin-400/.test(u))).toBe(true);
-  expect(cached.some((u) => /fredoka-latin-600/.test(u))).toBe(true);
+  expect(cached.some((u) => /atkinson-hyperlegible-next-latin-400/.test(u))).toBe(true);
+  expect(cached.some((u) => /atkinson-hyperlegible-next-latin-700/.test(u))).toBe(true);
   // Playwright's WebKit cannot load pages from a service worker while set offline
   // (its network emulation sits in front of the worker). The real-iPad Airplane Mode
   // check covers Safari; Chromium does the full offline reload here.
@@ -83,7 +83,7 @@ test('3. works offline after the first visit, with bundled fonts', async ({ page
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Who is signing?' })).toBeVisible();
   // load both fonts from the offline cache (a face only loads once text uses it)
-  const fonts = await page.evaluate(async () => [(await document.fonts.load('16px "Atkinson Hyperlegible"')).length > 0, (await document.fonts.load('600 16px "Fredoka"')).length > 0]);
+  const fonts = await page.evaluate(async () => [(await document.fonts.load('16px "Atkinson Hyperlegible Next"')).length > 0, (await document.fonts.load('700 16px "Atkinson Hyperlegible Next"')).length > 0]);
   expect(fonts).toEqual([true, true]);
   expect(w.failed).toEqual([]);
   expect(w.errors).toEqual([]);
