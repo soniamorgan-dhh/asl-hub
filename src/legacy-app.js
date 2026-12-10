@@ -324,7 +324,7 @@ function render() {
   else html = ({ start: viewStart, who: viewWho, home: viewHome, dict: viewDict, word: viewWord, new: viewNew, phrases: viewPhrases, phrase: viewPhrase, practice: viewPractice, review: viewReview, manage: viewManage, messages: viewMessages, projects: viewProjects, project: viewProject, slt: viewSlt, sltNew: viewSltNew, sltQuick: viewSltQuick, settings: viewSettings }[r] || viewHome)();
   const backHome = !S.grown && me() && STUDENT_SUB.has(r) ? `<button class="btn ghost backhome" data-act="go-home">${icon('back', 20)} Back</button>` : '';
   if (backHome) html = backHome + html;
-  $('#app').innerHTML = (SANDBOX ? `<div class="sandboxbar">${window.top === window.self ? 'Practice copy · made-up students · <a href="/">Back to my app</a>' : 'Test copy · made-up students'}</div>` : '') + (r === 'start' ? '' : topbar()) + `<main id="main" class="${r === 'start' ? 'launchmain' : ''}">${S.grown ? backupBanner() : ''}${html}</main>` + devkitButton();
+  $('#app').innerHTML = (SANDBOX ? `<div class="sandboxbar">${window.top === window.self ? 'Practice copy · made-up students · <a href="/">Back to my app</a>' : 'Test copy · made-up students'}</div>` : '') + (r === 'start' ? '' : topbar()) + `<main id="main" class="${r === 'start' ? 'launchmain' : ''}">${S.grown ? '<div class="teacherbanner" aria-hidden="true"><img src="/img/signers.png" alt="" width="1400" height="393"></div>' + backupBanner() : ''}${html}</main>` + devkitButton();
   hydrate($('#app'));
   if (r === 'settings') fillStorageInfo();
   if (r === 'messages' || r === 'home') markRead();
@@ -1371,7 +1371,6 @@ function viewStart() {
       <button class="launchbtn students" data-act="go-who"><img src="/img/student.png" alt="" width="180" height="180"><span>Students</span></button>
       <button class="launchbtn teacher" data-act="teacher-start"><img src="/img/teacher.png" alt="" width="180" height="180"><span>Teacher</span></button>
     </div>
-    <img class="launchstrip" src="/img/signers.png" alt="" width="880" height="225">
   </div>`;
 }
 function viewWho() {
