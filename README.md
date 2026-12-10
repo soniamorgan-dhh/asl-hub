@@ -47,4 +47,5 @@ Never commit student names, videos, backups or other student information. Test d
 - **Student pictures:** a student taps their circle on Home to take or choose their own picture. It stays on the iPad and is in backups. Grown-ups can change or remove it in Manage.
 - **Dictionary cards show the flash card picture first.** On the word page (and when making a word) a student picks "Picture" or "My sign" for the card.
 - **Own pictures first:** Choose a picture, Paste and Take a photo come before Built-in pictures.
+- **Manage is the first tab** in the Teacher Portal.
 - **Signer wording:** setups are Emerging signer, Developing signer and Older student. "Signing hand" is now "Dominant hand".

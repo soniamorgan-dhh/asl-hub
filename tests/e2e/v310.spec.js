@@ -85,3 +85,12 @@ test('Setups use signer wording', async ({ page }) => {
   await expect(page.getByText('Developing signer').first()).toBeVisible();
   await expect(page.getByText(/Pre-reader|Beginning reader/)).toHaveCount(0);
 });
+
+test('Manage is the first Teacher Portal tab', async ({ page }) => {
+  await seeded(page);
+  await page.getByRole('button', { name: 'Teacher Portal' }).click();
+  const pin = page.locator('input.bigin');
+  if (await pin.isVisible().catch(() => false)) { await pin.fill('1234'); await pin.press('Enter'); }
+  const tabs = await page.locator('.grownbar .tabs .tab').allInnerTexts();
+  expect(tabs.map((t) => t.trim().split(/\s/)[0])).toEqual(['Manage', 'Review', 'Tracking', 'Settings']);
+});

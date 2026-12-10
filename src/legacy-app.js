@@ -288,7 +288,7 @@ function topbar() {
     const n = reviewCount();
     return `<header class="top grownbar">
     <div class="brand"><span class="logo">${icon('teacher', 26)}</span><div><div class="bt">Teacher Portal</div>${pr ? `<div class="bs">Open: ${esc(pr.name)}</div>` : ''}</div></div>
-    <nav class="tabs" aria-label="Grown-up">${tab('review', 'Review', 'check', 'go-review', n ? ` <span class="badge" aria-label="${n} waiting">${n}</span>` : '')}${tab('slt', 'Tracking', 'chart', 'go-slt')}${tab('manage', 'Manage', 'hand', 'go-manage')}${tab('settings', 'Settings &amp; backups', 'gear', 'go-settings')}</nav>
+    <nav class="tabs" aria-label="Grown-up">${tab('manage', 'Manage', 'hand', 'go-manage')}${tab('review', 'Review', 'check', 'go-review', n ? ` <span class="badge" aria-label="${n} waiting">${n}</span>` : '')}${tab('slt', 'Tracking', 'chart', 'go-slt')}${tab('settings', 'Settings &amp; backups', 'gear', 'go-settings')}</nav>
     <button class="btn primary" data-act="grown-exit">${icon('back', 20)} Back to ${pr ? esc(pr.name) : 'students'}</button>
     ${net}
   </header>`;
