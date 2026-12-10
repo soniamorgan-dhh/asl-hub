@@ -25,6 +25,7 @@ const P = {
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
   play: '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>',
   pause: '<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor" stroke="none"/>',
   camera: '<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/>',
@@ -291,9 +292,14 @@ function topbar() {
     const n = reviewCount();
     return `<header class="top grownbar">
     <div class="brand"><span class="logo">${icon('teacher', 26)}</span><div><div class="bt">Teacher Portal</div>${pr ? `<div class="bs">Open: ${esc(pr.name)}</div>` : ''}</div></div>
-    <button class="navbig homebtn ${r === 'manage' ? 'on' : ''}" data-act="go-manage" aria-label="Home">${icon('home', 26)}<span>Home</span></button>
     <nav class="tabs" aria-label="Grown-up">${tab('manage', 'Manage', 'hand', 'go-manage')}${tab('review', 'Review', 'check', 'go-review', n ? ` <span class="badge" aria-label="${n} waiting">${n}</span>` : '')}${tab('slt', 'Tracking', 'chart', 'go-slt')}${tab('settings', 'Settings &amp; backups', 'gear', 'go-settings')}</nav>
-    <button class="btn primary" data-act="grown-exit">${icon('back', 20)} ${pr ? `Back to ${esc(pr.name)}` : 'Leave Teacher Portal'}</button>
+    <div class="stumenu-wrap">
+      <button class="studentsbtn" data-act="student-menu" aria-label="Students menu" aria-expanded="${S.stuMenu ? 'true' : 'false'}"><img src="/img/student.png" alt="" width="44" height="44"><span>Students</span>${icon('chevron', 18)}</button>
+      ${S.stuMenu ? `<div class="stumenu" role="menu">
+        ${(pr ? [pr, ...S.profiles.filter((x) => x.id !== pr.id)] : S.profiles).map((x) => `<button role="menuitem" data-act="pick-student" data-id="${x.id}">${avatar(x, 34)}<span>${pr && x.id === pr.id ? `Back to ${esc(x.name)}` : esc(x.name)}</span></button>`).join('')}
+        <button role="menuitem" class="stumenu-start" data-act="go-start">${icon('back', 18)}<span>Opening screen</span></button>
+      </div>` : ''}
+    </div>
     ${net}
   </header>`;
   }
@@ -301,7 +307,6 @@ function topbar() {
   return `<header class="top">
     <div class="brand"><span class="logo logoimg"><img src="/img/mark.png" alt="" width="44" height="44"></span><div><div class="bt">My ASL Hub</div></div></div>
     ${showNav ? `<div class="row studentnav">
-      <button class="navbig homebtn ${r === 'home' ? 'on' : ''}" data-act="go-home" aria-label="Home" ${r === 'home' ? 'aria-current="page"' : ''}>${icon('home', 30)}<span>Home</span></button>
       <button class="navbig who" data-act="switch-student" aria-label="Switch student">${avatar(pr, 40)}</button>
     </div>` : ''}
     <button class="lockbtn" data-act="grown-enter" aria-label="Teacher Portal" title="Teacher Portal">${icon('teacher', 22)}<span>Teacher Portal</span></button>
@@ -309,16 +314,19 @@ function topbar() {
 }
 function netLabel() { return navigator.onLine ? `${icon('wifi', 16)} Saved on this device` : `${icon('wifioff', 16)} Offline · still saving`; }
 
+const STUDENT_SUB = new Set(['dict', 'phrases', 'practice', 'messages', 'projects']);
 function render() {
   if (GROWN_ROUTES.has(S.route.name) && !S.grown) S.route = { name: me() ? 'home' : 'who' };
   const r = S.route.name;
   let html;
   if (S.dbError) html = `<div class="panel"><h2>Saving is turned off</h2><p>This browser blocked storage (${esc(S.dbError)}). If this is a private window, open the app in a normal window.</p></div>`;
   else html = ({ start: viewStart, who: viewWho, home: viewHome, dict: viewDict, word: viewWord, new: viewNew, phrases: viewPhrases, phrase: viewPhrase, practice: viewPractice, review: viewReview, manage: viewManage, messages: viewMessages, projects: viewProjects, project: viewProject, slt: viewSlt, sltNew: viewSltNew, sltQuick: viewSltQuick, settings: viewSettings }[r] || viewHome)();
+  const backHome = !S.grown && me() && STUDENT_SUB.has(r) ? `<button class="btn ghost backhome" data-act="go-home">${icon('back', 20)} Back</button>` : '';
+  if (backHome) html = backHome + html;
   $('#app').innerHTML = (SANDBOX ? `<div class="sandboxbar">${window.top === window.self ? 'Practice copy · made-up students · <a href="/">Back to my app</a>' : 'Test copy · made-up students'}</div>` : '') + (r === 'start' ? '' : topbar()) + `<main id="main" class="${r === 'start' ? 'launchmain' : ''}">${S.grown ? backupBanner() : ''}${html}</main>` + devkitButton();
   hydrate($('#app'));
   if (r === 'settings') fillStorageInfo();
-  if (r === 'messages') markRead();
+  if (r === 'messages' || r === 'home') markRead();
   document.body.classList.toggle('grown', !!S.grown);
 }
 function go(route) { S.route = route; render(); window.scrollTo(0, 0); if (route.name === 'who' && typeof tryUpdate === 'function') tryUpdate(); }
@@ -1475,10 +1483,16 @@ function viewHome() {
   const tiles = [
     tile('go-dict', 'book', 'My Dictionary'),
     tile('go-practice', 'star', 'Practice', unseenFeedback().filter((a) => a.feedbackMediaId).length ? `<span class="badge big" aria-label="Teacher feedback to watch">${icon('play', 22)}</span>` : ''),
-    showsProjects(pr) ? tile('go-projects', 'folder', 'My projects') : '',
-    showsMessages(pr) ? tile('go-messages', 'sentence', 'Messages', unread ? `<span class="badge big" aria-label="${unread} new">${unread}</span>` : '') : ''
+    showsProjects(pr) ? tile('go-projects', 'folder', 'My projects') : ''
   ].join('');
-  return `<div class="row hirow">${pr ? `<button class="mepic" data-act="my-photo" aria-label="Change my picture">${avatar(pr, 72)}<span class="mepic-cam">${icon('camera', 18)}</span></button>` : ''}<h1 class="hi">Hi, ${esc(pr ? pr.name : '')}!</h1></div>${a2hsBanner()}<div class="bigtiles">${tiles}</div>`;
+  const all = visibleMessages(); const shown = all.slice(0, 5);
+  const board = showsMessages(pr) ? `<section class="board" aria-label="Message board">
+    <div class="board-head"><h2>${unread ? `<span class="newstar" aria-label="${unread} new">${icon('star', 30)}</span>` : ''}Message board</h2>
+      <button class="btn primary" data-act="msg-new">${icon('plus')} New message</button></div>
+    <div class="msgs">${shown.length ? shown.map(msgHTML).join('') : '<p class="muted">No messages yet.</p>'}</div>
+    ${all.length > shown.length ? `<button class="btn ghost" data-act="go-messages">See older messages</button>` : ''}
+  </section>` : '';
+  return `<div class="row hirow">${pr ? `<button class="mepic" data-act="my-photo" aria-label="Change my picture">${avatar(pr, 72)}<span class="mepic-cam">${icon('camera', 18)}</span></button>` : ''}<h1 class="hi">Hi, ${esc(pr ? pr.name : '')}!</h1></div>${a2hsBanner()}<div class="bigtiles">${tiles}</div>${board}`;
 }
 function viewMessages() {
   const msgs = visibleMessages().slice(0, 30);
@@ -1489,9 +1503,12 @@ function viewMessages() {
 }
 /* ----- ready-made setups (presets). Record sound stays off in every one. ----- */
 const PRESETS = {
-  prereader: { label: 'Emerging signer', hint: 'Pictures and signs only. No written words. Bigger text. Projects and Messages hidden.', v: { hidePrint: true, captions: false, textSize: 'large', practicePrint: false, practicePic: true, recordSound: false, showProjects: false, showMessages: false } },
-  beginning: { label: 'Developing signer', hint: 'Pictures with big words and captions. Projects on, Messages hidden.', v: { hidePrint: false, captions: true, textSize: 'large', practicePrint: true, practicePic: true, recordSound: false, showProjects: true, showMessages: false } },
-  older: { label: 'Older student', hint: 'Everything on, normal text size.', v: { hidePrint: false, captions: true, textSize: 'normal', practicePrint: true, practicePic: true, recordSound: false, showProjects: true, showMessages: true } }
+  // Levels follow the ECC rubric (Early, Emerging, Intermediate, Advanced), matched to the CASLLS stages and the
+  // ECC Communication > ASL Development subskills (sign only). The saved ids stay the same as before.
+  prereader: { label: 'Early signer', hint: 'Like CASLLS Pre-Verbal: watches the signer, uses gestures and first signs. ASL focus: attending, facial expressions, first handshapes. In the app: pictures and signs only, no written words, bigger text. Projects and Messages hidden.', v: { hidePrint: true, captions: false, textSize: 'large', practicePrint: false, practicePic: true, recordSound: false, showProjects: false, showMessages: false } },
+  beginning: { label: 'Emerging signer', hint: 'Like CASLLS Pre-Sentence: single signs growing into 2–3 sign combinations. ASL focus: handshapes and fingerspelling, more signed vocabulary. In the app: pictures with big words and captions. Projects on, Messages hidden.', v: { hidePrint: false, captions: true, textSize: 'large', practicePrint: true, practicePic: true, recordSound: false, showProjects: true, showMessages: false } },
+  intermediate: { label: 'Intermediate signer', hint: 'Like CASLLS Simple Sentence: signs simple sentences, asks and answers questions. ASL focus: conveys the message clearly, facial expressions as grammar. In the app: pictures, words and captions, bigger text. Projects and the message board on.', v: { hidePrint: false, captions: true, textSize: 'large', practicePrint: true, practicePic: true, recordSound: false, showProjects: true, showMessages: true } },
+  older: { label: 'Advanced signer', hint: 'Like CASLLS Complex Sentence: longer signed sentences and stories. ASL focus: classifiers and movement of signs, variety of vocabulary. In the app: everything on, normal text size.', v: { hidePrint: false, captions: true, textSize: 'normal', practicePrint: true, practicePic: true, recordSound: false, showProjects: true, showMessages: true } }
 };
 function presetOf(pr) {
   const p = pr && pr.prefs || {}; const pre = PRESETS[p.preset];
@@ -1893,8 +1910,9 @@ document.addEventListener('click', async (e) => {
     case 'go-review': if (await adult()) { S.grown = true; S.review = { attempts: await getAll('attempts') }; go({ name: 'review' }); } break;
     case 'go-manage': if (await adult()) { S.grown = true; go({ name: 'manage' }); } break;
     case 'grown-exit': S.grown = false; S.adultUntil = 0; go({ name: me() ? 'home' : 'start' }); break;
-    case 'go-start': S.grown = false; S.adultUntil = 0; S.profileId = null; go({ name: 'start' }); break;
+    case 'go-start': S.stuMenu = false; S.grown = false; S.adultUntil = 0; S.profileId = null; go({ name: 'start' }); break;
     case 'go-who': go({ name: 'who' }); break;
+    case 'student-menu': S.stuMenu = !S.stuMenu; render(); break;
     case 'teacher-start': if (await adult()) { S.grown = true; go({ name: 'manage' }); } break;
     case 'go-messages': go({ name: 'messages' }); break;
     case 'selfcheck': openTester(); break;
@@ -1930,7 +1948,7 @@ document.addEventListener('click', async (e) => {
     case 'student-photo': { if (!(await adult())) return; const pr = profileById(b.dataset.id); if (pr && await setStudentPhoto(pr, 'camera')) render(); break; }
     case 'student-photo-clear': { if (!(await adult())) return; const pr = profileById(b.dataset.id); if (pr) { await clearStudentPhoto(pr); render(); } break; }
     case 'switch-student': S.adultUntil = 0; S.grown = false; S.route = { name: 'who' }; render(); break;
-    case 'pick-student': S.adultUntil = 0; S.grown = false; await activateProfile(b.dataset.id); render(); window.scrollTo(0, 0); break;
+    case 'pick-student': S.stuMenu = false; S.adultUntil = 0; S.grown = false; await activateProfile(b.dataset.id); render(); window.scrollTo(0, 0); break;
     case 'add-student': await addStudent(); break;
     case 'rename-student': {
       if (!(await adult())) return; const pr = profileById(b.dataset.id); if (!pr) return;

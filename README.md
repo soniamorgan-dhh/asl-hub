@@ -61,3 +61,10 @@ Never commit student names, videos, backups or other student information. Test d
 - **Home buttons:** a student's Home goes to their own main page. In the Teacher Portal, Home goes to Manage.
   "Leave Teacher Portal" goes back to the launch screen when no student is open.
 - **New logo** in the top bar and as the iPad home-screen icon. Pictures are in `public/img/` (the teacher's own Canva art): Students and Teacher buttons, a row of signers on the launch screen, and two kids chatting on "Who is signing?".
+
+## v3.13 (Dec 2026, test copy)
+- **Students menu** in the Teacher Portal (in place of "Back to …"): tap it to pick any student, or go to the opening screen.
+- **No Home button.** Student pages have a Back button to the main page instead.
+- **Setups use the ECC levels:** Early, Emerging, Intermediate and Advanced signer, each matched to a CASLLS stage
+  (Pre-Verbal, Pre-Sentence, Simple Sentence, Complex Sentence) and the ECC ASL Development subskills. Saved setups keep working.
+- **Message board** on the student's main page, with a twinkling star for new messages, instead of a Messages tile.

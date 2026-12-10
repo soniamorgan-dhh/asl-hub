@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { students } from './start.js';
+import { students, home } from './start.js';
 import { seedV2 } from '../fixture-v2.js';
 
 // v3.10 edits from the teacher: Teacher Portal button, Home button, card picture choice,
@@ -25,11 +25,11 @@ test('Teacher Portal button replaces the padlock and opens the Teacher Portal', 
   await expect(page.locator('.grownbar .bt')).toHaveText('Teacher Portal');
 });
 
-test('Home button is always there for students and goes home', async ({ page }) => {
+test('No Home button; Back takes a student to their main page (v3.13)', async ({ page }) => {
   await seeded(page);
-  await expect(page.getByRole('button', { name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Home' })).toHaveCount(0);
   await page.getByRole('button', { name: 'My Dictionary' }).click();
-  await page.getByRole('button', { name: 'Home' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.locator('h1.hi')).toContainText('Hi, Demo Student A');
 });
 
@@ -41,7 +41,7 @@ test('Dictionary card shows the picture first, and a student can switch it to th
   await apple.click();
   await page.locator('[data-act="card-shows"][data-v="sign"]').click();
   await expect(page.locator('#toast')).toContainText('My sign is on the card now.');
-  await page.getByRole('button', { name: 'Home' }).click();
+  await home(page);
   await page.getByRole('button', { name: 'My Dictionary' }).click();
   await expect(page.locator('.card[aria-label="apple"] .media')).toHaveClass(/k-video/);
   const saved = await page.evaluate(() => new Promise((res) => {
@@ -83,8 +83,8 @@ test('Setups use signer wording', async ({ page }) => {
   const pin = page.locator('input.bigin');
   if (await pin.isVisible().catch(() => false)) { await pin.fill('1234'); await pin.press('Enter'); }
   await page.getByRole('button', { name: 'Manage' }).click();
-  await expect(page.getByText('Emerging signer').first()).toBeVisible();
-  await expect(page.getByText('Developing signer').first()).toBeVisible();
+  for (const l of ['Early signer', 'Emerging signer', 'Intermediate signer', 'Advanced signer']) await expect(page.getByText(l).first()).toBeVisible();
+  await expect(page.getByText(/Older student|Developing signer/)).toHaveCount(0);
   await expect(page.getByText(/Pre-reader|Beginning reader/)).toHaveCount(0);
 });
 
@@ -93,6 +93,7 @@ test('Manage is the first Teacher Portal tab', async ({ page }) => {
   await page.getByRole('button', { name: 'Teacher Portal' }).click();
   const pin = page.locator('input.bigin');
   if (await pin.isVisible().catch(() => false)) { await pin.fill('1234'); await pin.press('Enter'); }
+  await expect(page.locator('.grownbar .tabs .tab')).toHaveCount(4);
   const tabs = await page.locator('.grownbar .tabs .tab').allInnerTexts();
   expect(tabs.map((t) => t.trim().split(/\s/)[0])).toEqual(['Manage', 'Review', 'Tracking', 'Settings']);
 });

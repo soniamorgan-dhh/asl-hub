@@ -54,7 +54,7 @@ test.describe('BR-2 Student mode and Grown-up area', () => {
     await seeded(page);
     await page.getByText('Demo Student A').click();
     await unlock(page);
-    await page.getByRole('button', { name: /^Back to/ }).click();
+    await page.getByRole('button', { name: 'Students menu' }).click(); await page.getByRole('menuitem', { name: /^Back to/ }).click();
     // within 10 minutes, the same student re-enters without a PIN... but not after a switch
     await page.getByRole('button', { name: 'Switch student' }).click();
     await page.getByText('Demo Student B').click();
@@ -102,7 +102,7 @@ test.describe('BR-2 Student mode and Grown-up area', () => {
     await page.getByRole('button', { name: /^Manage/ }).click();
     const boxes = page.locator('[data-act="prof-toggle"][data-id="p_demo1"]');
     await boxes.nth(0).click(); await boxes.nth(1).click();
-    await page.getByRole('button', { name: /^Back to/ }).click();
+    await page.getByRole('button', { name: 'Students menu' }).click(); await page.getByRole('menuitem', { name: /^Back to/ }).click();
     await expect(page.getByRole('button', { name: 'My projects' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Messages' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'My Dictionary' })).toBeVisible();
