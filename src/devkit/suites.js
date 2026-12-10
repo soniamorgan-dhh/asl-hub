@@ -31,7 +31,7 @@ const GROWN_NAMES = ['Tracking', 'Settings', 'Review', 'Manage', 'Grown-up revie
 
 async function pickA(d) { await d.tap('Demo Student A'); await d.el('h1.hi'); }
 async function unlock(d, pin = PIN) {
-  await d.tap('Grown-ups');
+  await d.tap('Teacher Portal');
   await d.fill('input.bigin', pin); await d.submit('input.bigin');
 }
 async function drawWord(d, word) {
@@ -63,19 +63,19 @@ export const SUITES = [
       const small = d.$$('.bigtile').filter((b) => { const r = b.getBoundingClientRect(); return r.width < 64 || r.height < 64; });
       expect(!small.length, `${small.length} tile(s) too small`);
     });
-    await t.step('Padlock is easy for an adult to tap (44 px or more)', async () => { const r = (await d.button('Grown-ups')).getBoundingClientRect(); expect(r.width >= 44 && r.height >= 44, `${Math.round(r.width)}x${Math.round(r.height)}`); });
+    await t.step('Teacher Portal button is easy for an adult to tap (44 px or more)', async () => { const r = (await d.button('Teacher Portal')).getBoundingClientRect(); expect(r.width >= 44 && r.height >= 44, `${Math.round(r.width)}x${Math.round(r.height)}`); });
     await t.step('Fits the screen with no side-scrolling', () => expect(d.doc.documentElement.scrollWidth <= d.win.innerWidth + 1, 'Page is wider than the screen'));
   } },
 
   { id: 'lock', name: 'Grown-up lock and PIN', run: async (t, d) => {
     await pickA(d);
-    await t.step('Padlock asks for the PIN', async () => { await d.tap('Grown-ups'); await d.el('input.bigin'); });
+    await t.step('Teacher Portal button asks for the PIN', async () => { await d.tap('Teacher Portal'); await d.el('input.bigin'); });
     await t.step('A wrong PIN is refused', async () => { await d.fill('input.bigin', '9999'); await d.submit('input.bigin'); await d.text("That PIN doesn't match."); await d.tap('Cancel'); });
     await t.step('The old PIN opens the grown-up area', async () => { await unlock(d); await d.waitFor(() => d.$('h1') && d.$('h1').textContent === 'Review', 'the Review screen'); });
     await t.step('PIN is stored scrambled, not as plain text', async () => { const s = await snap(); expect(!s.kv.settings.pin && s.kv.settings.pinHash && /^[0-9a-f]{64}$/.test(s.kv.settings.pinHash.hash), 'PIN is not hashed'); });
     await t.step('Switching students locks it again', async () => {
       await d.tap(/^Back to/); await d.tap('Switch student'); await d.tap('Demo Student B'); await d.el('h1.hi');
-      await d.tap('Grown-ups'); await d.el('input.bigin'); await d.tap('Cancel');
+      await d.tap('Teacher Portal'); await d.el('input.bigin'); await d.tap('Cancel');
     });
   } },
 
@@ -182,7 +182,7 @@ export const SUITES = [
     });
     await t.step('Log spontaneous use is a grown-up tool', () => expect(!d.buttons(/Log spontaneous use/).some((b) => !b.closest('details:not([open])')), 'Showing to students'));
     await t.step('Pick a built-in picture (works offline)', async () => {
-      await d.tap(/Pick a picture/);
+      await d.tap(/Built-in pictures/);
       await d.waitFor(() => d.$$('.pbpic').length >= 1, 'the picture grid');
       await d.tap(/Best match/);
       await d.tap('Picture: more');
@@ -196,12 +196,12 @@ export const SUITES = [
     await unlock(d);
     await d.tap(/^Manage/);
     await t.step('Each student starts as Custom (nothing changed)', () => expect(!d.$('[data-act="preset"].on'), 'A setup is already picked'));
-    await t.step('Pre-reader asks first, then applies', async () => {
+    await t.step('Emerging signer asks first, then applies', async () => {
       await d.tap(d.$('[data-act="preset"][data-id="p_demo1"][data-p="prereader"]'));
       await d.tap('Use it');
-      await d.text('Demo Student A: Pre-reader.');
+      await d.text('Demo Student A: Emerging signer.');
     });
-    await t.step('Pre-reader: no written words, sound off, Projects and Messages hidden', async () => {
+    await t.step('Emerging signer: no written words, sound off, Projects and Messages hidden', async () => {
       const s = await readAll('profiles'); const p = s.find((x) => x.id === 'p_demo1').prefs;
       expect(p.preset === 'prereader' && p.hidePrint === true && p.recordSound === false && p.showProjects === false && p.showMessages === false, JSON.stringify(p));
     });

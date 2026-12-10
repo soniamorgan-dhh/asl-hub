@@ -39,3 +39,12 @@ Never commit student names, videos, backups or other student information. Test d
 - **Ready-made setups** in Manage: Pre-reader, Beginning reader and Older student. Record sound stays off. Students keep their own settings ("Custom") until a setup is picked.
 - **Quick log:** Tracking opens on a quick logger (tap the word, then Save; the other answers stay picked). Reports has **Print IEP summary**.
 - The Dev Kit has suites for each feature: focus, dictswitch, presets and quicklog.
+
+## v3.10 (Dec 2026, test copy): the teacher's edits
+- **Teacher Portal:** the padlock is now a Teacher Portal button (a teacher at a board), and the grown-up area is called Teacher Portal.
+- **Home button** is always in the top bar for students.
+- **Realistic hand** for the logo and the iPad home-screen icon.
+- **Student pictures:** a student taps their circle on Home to take or choose their own picture. It stays on the iPad and is in backups. Grown-ups can change or remove it in Manage.
+- **Dictionary cards show the flash card picture first.** On the word page (and when making a word) a student picks "Picture" or "My sign" for the card.
+- **Own pictures first:** Choose a picture, Paste and Take a photo come before Built-in pictures.
+- **Signer wording:** setups are Emerging signer, Developing signer and Older student. "Signing hand" is now "Dominant hand".

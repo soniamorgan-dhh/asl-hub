@@ -9,7 +9,7 @@ test('Back up saves a real .zip that any computer can open', async ({ page, brow
   await page.evaluate(`(${seedV2.toString()})(indexedDB)`);
   await page.goto('/');
   await page.getByText('Demo Student A').click();
-  await page.getByRole('button', { name: 'Grown-ups' }).click();
+  await page.getByRole('button', { name: 'Teacher Portal' }).click();
   await page.locator('input.bigin').fill('1234'); await page.locator('input.bigin').press('Enter');
   await page.getByRole('button', { name: /^Settings/ }).click();
   await page.getByRole('button', { name: /^Back up$/ }).click();

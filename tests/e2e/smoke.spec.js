@@ -22,7 +22,7 @@ test('fresh device: draw a word, visit every student and grown-up screen with no
     await expect(page.locator('h1').first()).toBeVisible();
     await page.getByRole('button', { name: 'Home' }).click();
   }
-  await page.getByRole('button', { name: 'Grown-ups' }).click(); // no PIN yet: opens straight away
+  await page.getByRole('button', { name: 'Teacher Portal' }).click(); // no PIN yet: opens straight away
   for (const tab of ['Tracking', 'Manage', 'Settings & backups', 'Review']) {
     await page.getByRole('button', { name: new RegExp('^' + tab.replace('&', '&')) }).first().click();
     await expect(page.locator('h1').first()).toBeVisible();

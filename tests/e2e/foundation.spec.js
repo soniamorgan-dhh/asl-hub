@@ -47,7 +47,7 @@ test('2. migrated words, versions and settings show in the app', async ({ page }
   // per-student prefs carried over: Demo Student A had text size "large"
   await expect(page.locator('html')).toHaveClass(/fs-large/);
   // Settings (PIN from the old app still works) shows what was moved
-  await page.getByRole('button', { name: 'Grown-ups' }).click();
+  await page.getByRole('button', { name: 'Teacher Portal' }).click();
   await page.locator('input.bigin').fill('1234');
   await page.locator('input.bigin').press('Enter');
   await page.getByRole('button', { name: /^Settings/ }).click();

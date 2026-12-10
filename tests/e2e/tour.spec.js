@@ -43,7 +43,7 @@ test('the tour link opens the real app and walks her own screens without changin
 test('Settings "Start the tour" runs in place, and the practice copy still works', async ({ page }) => {
   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Grown-ups' }).click();
+  await page.getByRole('button', { name: 'Teacher Portal' }).click();
   await page.getByRole('button', { name: /^Settings/ }).click();
   await page.getByRole('button', { name: 'Start the tour' }).click();
   await expect(page.getByRole('dialog', { name: "Tour of what's new" })).toBeVisible();

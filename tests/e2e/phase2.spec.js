@@ -9,7 +9,7 @@ async function seeded(page) {
 }
 const snap = (page) => page.evaluate(`(${snapshot.toString()})(indexedDB)`);
 async function unlock(page, pin = '1234') {
-  await page.getByRole('button', { name: 'Grown-ups' }).click();
+  await page.getByRole('button', { name: 'Teacher Portal' }).click();
   await page.locator('input.bigin').fill(pin);
   await page.locator('input.bigin').press('Enter');
 }
@@ -25,7 +25,7 @@ test.describe('BR-2 Student mode and Grown-up area', () => {
       await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
     }
     // the only way in is the padlock, and it asks for the PIN
-    await page.getByRole('button', { name: 'Grown-ups' }).click();
+    await page.getByRole('button', { name: 'Teacher Portal' }).click();
     await expect(page.locator('input.bigin')).toBeVisible();
     await page.getByRole('button', { name: 'Cancel' }).click();
     await expect(page.locator('h1.hi')).toBeVisible();
@@ -56,7 +56,7 @@ test.describe('BR-2 Student mode and Grown-up area', () => {
     // within 10 minutes, the same student re-enters without a PIN... but not after a switch
     await page.getByRole('button', { name: 'Switch student' }).click();
     await page.getByText('Demo Student B').click();
-    await page.getByRole('button', { name: 'Grown-ups' }).click();
+    await page.getByRole('button', { name: 'Teacher Portal' }).click();
     expect(await pinPromptVisible(page)).toBe(true);
   });
 
@@ -87,7 +87,7 @@ test.describe('BR-2 Student mode and Grown-up area', () => {
     expect(await tiles.count()).toBeGreaterThanOrEqual(2);
     expect(await tiles.count()).toBeLessThanOrEqual(4);
     for (const t of await tiles.all()) { const bb = await t.boundingBox(); expect(bb.width).toBeGreaterThanOrEqual(64); expect(bb.height).toBeGreaterThanOrEqual(64); }
-    const lock = await page.getByRole('button', { name: 'Grown-ups' }).boundingBox();
+    const lock = await page.getByRole('button', { name: 'Teacher Portal' }).boundingBox();
     expect(lock.width).toBeGreaterThanOrEqual(44); expect(lock.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
