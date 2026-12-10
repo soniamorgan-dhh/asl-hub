@@ -513,3 +513,54 @@ details.adult summary .teacherpic{margin-right:4px}
 /* soft banner of signers across the top of every Teacher Portal page */
 .teacherbanner{display:flex;justify-content:center;margin:-6px 0 14px;pointer-events:none}
 .teacherbanner img{width:auto;max-width:92%;height:150px;object-fit:contain;opacity:.35}
+
+/* ================= v3.14 Language samples ================= */
+.lsrow{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);font:inherit;color:var(--ink);cursor:pointer}
+.lsrow:hover{border-color:var(--blue)}
+.lskind{font-weight:700;padding:4px 12px;border-radius:999px;background:var(--teal-soft);color:var(--teal)}
+.lskind.k-elicited{background:var(--blue-soft);color:var(--blue)}
+.lsdate{font-weight:700}
+section.panel{margin-top:16px}
+section.panel h2{display:flex;align-items:center;gap:10px;margin:0}
+.lsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.lsvideo{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.lsvideo video{width:100%;max-width:560px;border-radius:16px;background:#26233D;position:sticky;top:90px}
+.lslines{display:flex;flex-direction:column;gap:6px}
+.lsline{display:grid;grid-template-columns:44px auto 1fr 72px 170px 36px 40px;gap:8px;align-items:center}
+.lsline:not(:has(.lspic)){grid-template-columns:44px 1fr 72px 170px 36px 40px}
+.lsline.who-N .lstext{font-style:italic;color:var(--muted)}
+.lswho{width:44px;height:44px;border-radius:12px;border:0;font-weight:800;font-size:1.05rem;cursor:pointer;display:grid;place-items:center}
+.lswho.C{background:var(--blue-soft);color:var(--blue)}.lswho.E{background:var(--plum-soft);color:var(--plum)}.lswho.P{background:var(--teal-soft);color:var(--teal)}.lswho.N{background:transparent;color:var(--muted);cursor:default}
+.lstext{min-height:44px}
+.lsmode,.lstype,.lspic{min-height:44px;padding:0 8px}
+.lstype:not(.set){color:var(--muted)}
+.lsn{font-weight:800;text-align:center;color:var(--muted)}
+.lsn.xxx{color:var(--red);text-decoration:line-through}
+.iconbtn.sm{width:40px;height:40px}
+.lsadd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
+.lsadd #lsAddText{flex:1 1 280px;min-height:52px;font-size:1.1rem}
+.segs.sm .seg{min-height:44px;padding:0 12px}
+.segs.sm .seg small{font-weight:400;opacity:.8}
+.lspaste summary{cursor:pointer;font-weight:700;color:var(--blue);padding:6px 0}
+.lspaste textarea{width:100%;margin:8px 0}
+.lsstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.lsstats div{background:var(--blue-soft);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column}
+.lsstats span{color:var(--muted);font-size:.9rem}.lsstats b{font-size:1.6rem}
+.lsmodes .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin-bottom:6px}
+.lsmodes .m-S{background:var(--teal)}.lsmodes .m-SV{background:var(--blue)}.lsmodes .m-V{background:var(--amber)}
+.lstracker{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.4fr);gap:16px;align-items:start}
+.lst{width:100%;border-collapse:collapse}
+.lst th,.lst td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.lst th{font-weight:700;width:46%}
+.lst.pos th{width:24%}.lst.pos td:nth-child(2){width:10%;font-weight:800}
+.lst textarea{width:100%;margin-top:4px}
+.lswords{display:flex;flex-wrap:wrap;gap:6px}
+.wchip{border:1.5px solid var(--line2);background:var(--card);border-radius:999px;padding:4px 10px;font:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
+.wchip small{margin-left:3px;color:var(--muted)}
+.wchip:hover{border-color:var(--blue);background:var(--blue-soft)}
+.lsmove{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.lscompare{background:var(--teal-soft);border-radius:16px;padding:14px 16px}
+.lscompare p{margin:8px 0}
+@media (max-width:820px){.lstracker{grid-template-columns:1fr}.lsline,.lsline:not(:has(.lspic)){grid-template-columns:44px 1fr 40px}.lsline .lsmode,.lsline .lstype,.lsline .lspic,.lsline .lsn{grid-column:2/3}.lsstats{grid-template-columns:repeat(2,1fr)}}
+.lsprint .lst th{width:auto}.lsprintlines li{margin:2px 0}
+.lsmodes .bar span{display:block;height:100%}
