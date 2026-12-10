@@ -1359,14 +1359,16 @@ function viewStart() {
   return `<div class="launch">
     <img class="launchlogo" src="/img/logo.png" alt="My ASL Hub" width="360" height="360">
     <div class="launchbtns">
-      <button class="launchbtn students" data-act="go-who"><img src="/img/student.png" alt="" width="150" height="178"><span>Students</span></button>
-      <button class="launchbtn teacher" data-act="teacher-start"><img src="/img/teacher.png" alt="" width="150" height="194"><span>Teacher</span></button>
+      <button class="launchbtn students" data-act="go-who"><img src="/img/student.png" alt="" width="180" height="180"><span>Students</span></button>
+      <button class="launchbtn teacher" data-act="teacher-start"><img src="/img/teacher.png" alt="" width="180" height="180"><span>Teacher</span></button>
     </div>
+    <img class="launchstrip" src="/img/signers.png" alt="" width="880" height="225">
   </div>`;
 }
 function viewWho() {
   return `<div class="stack" style="align-items:center;margin-top:24px;text-align:center">
     ${window.top === window.self ? `<button class="btn ghost backstart" data-act="go-start">${icon('back', 20)} Back</button>` : ''}
+    <img class="whopic" src="/img/chat.png" alt="" width="300" height="160">
     <h1>Who is signing?</h1>
     <div class="whogrid">${S.profiles.map((p) => `<button class="whobtn" data-act="pick-student" data-id="${p.id}">${avatar(p, 96)}<span>${esc(p.name)}</span></button>`).join('')}
 </div></div>`;

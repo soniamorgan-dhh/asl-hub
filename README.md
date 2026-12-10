@@ -60,4 +60,4 @@ Never commit student names, videos, backups or other student information. Test d
   Students goes to "Who is signing?" (with a Back button to the launch screen). Teacher asks for the PIN, then opens the Teacher Portal on Manage.
 - **Home buttons:** a student's Home goes to their own main page. In the Teacher Portal, Home goes to Manage.
   "Leave Teacher Portal" goes back to the launch screen when no student is open.
-- **New logo** in the top bar and as the iPad home-screen icon. Pictures are in `public/img/` (the teacher's own Canva art).
+- **New logo** in the top bar and as the iPad home-screen icon. Pictures are in `public/img/` (the teacher's own Canva art): Students and Teacher buttons, a row of signers on the launch screen, and two kids chatting on "Who is signing?".
