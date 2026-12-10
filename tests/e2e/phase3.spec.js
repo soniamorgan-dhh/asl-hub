@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { students } from './start.js';
 import { readdirSync, readFileSync } from 'node:fs';
 
 test('BR-4: no outside picture search anywhere in the built app', async () => {
@@ -8,6 +9,7 @@ test('BR-4: no outside picture search anywhere in the built app', async () => {
 
 test('BR-4: a built-in picture draws into a real PNG', async ({ page }) => {
   await page.goto('/');
+  await students(page);
   const size = await page.evaluate(async () => {
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
     g.font = '48px sans-serif'; g.fillText('🍎', 8, 52);

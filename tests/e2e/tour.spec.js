@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { students } from './start.js';
 import { seedV2, snapshot } from '../fixture-v2.js';
 
 const run = (page, fn) => page.evaluate(`(${fn.toString()})(indexedDB)`);
@@ -25,6 +26,7 @@ test('the tour link opens the real app and walks her own screens without changin
   await page.goto('/__seed');
   await run(page, seedV2);
   await page.goto('/');
+  await students(page);
   await expect(page.getByText('Demo Student A')).toBeVisible();
   const before = await run(page, snapshot);
   await page.goto('/?tour=1');
@@ -43,7 +45,8 @@ test('the tour link opens the real app and walks her own screens without changin
 test('Settings "Start the tour" runs in place, and the practice copy still works', async ({ page }) => {
   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Grown-ups' }).click();
+  await students(page);
+  await page.getByRole('button', { name: 'Teacher Portal' }).click();
   await page.getByRole('button', { name: /^Settings/ }).click();
   await page.getByRole('button', { name: 'Start the tour' }).click();
   await expect(page.getByRole('dialog', { name: "Tour of what's new" })).toBeVisible();

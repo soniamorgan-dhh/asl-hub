@@ -29,9 +29,13 @@ function readAll(store) {
 }
 const GROWN_NAMES = ['Tracking', 'Settings', 'Review', 'Manage', 'Grown-up review', 'Message as grown-up', 'Add a student'];
 
+async function goHome(d) {
+  for (let i = 0; i < 4 && !d.$('h1.hi'); i++) { const b = d.$('[data-act="go-home"]') || d.$('.iconbtn[data-act^="go-"]'); if (!b) break; await d.tap(b); await sleep(150); }
+  await d.el('h1.hi');
+}
 async function pickA(d) { await d.tap('Demo Student A'); await d.el('h1.hi'); }
 async function unlock(d, pin = PIN) {
-  await d.tap('Grown-ups');
+  await d.tap('Teacher Portal');
   await d.fill('input.bigin', pin); await d.submit('input.bigin');
 }
 async function drawWord(d, word) {
@@ -63,19 +67,19 @@ export const SUITES = [
       const small = d.$$('.bigtile').filter((b) => { const r = b.getBoundingClientRect(); return r.width < 64 || r.height < 64; });
       expect(!small.length, `${small.length} tile(s) too small`);
     });
-    await t.step('Padlock is easy for an adult to tap (44 px or more)', async () => { const r = (await d.button('Grown-ups')).getBoundingClientRect(); expect(r.width >= 44 && r.height >= 44, `${Math.round(r.width)}x${Math.round(r.height)}`); });
+    await t.step('Teacher Portal button is easy for an adult to tap (44 px or more)', async () => { const r = (await d.button('Teacher Portal')).getBoundingClientRect(); expect(r.width >= 44 && r.height >= 44, `${Math.round(r.width)}x${Math.round(r.height)}`); });
     await t.step('Fits the screen with no side-scrolling', () => expect(d.doc.documentElement.scrollWidth <= d.win.innerWidth + 1, 'Page is wider than the screen'));
   } },
 
   { id: 'lock', name: 'Grown-up lock and PIN', run: async (t, d) => {
     await pickA(d);
-    await t.step('Padlock asks for the PIN', async () => { await d.tap('Grown-ups'); await d.el('input.bigin'); });
+    await t.step('Teacher Portal button asks for the PIN', async () => { await d.tap('Teacher Portal'); await d.el('input.bigin'); });
     await t.step('A wrong PIN is refused', async () => { await d.fill('input.bigin', '9999'); await d.submit('input.bigin'); await d.text("That PIN doesn't match."); await d.tap('Cancel'); });
     await t.step('The old PIN opens the grown-up area', async () => { await unlock(d); await d.waitFor(() => d.$('h1') && d.$('h1').textContent === 'Review', 'the Review screen'); });
     await t.step('PIN is stored scrambled, not as plain text', async () => { const s = await snap(); expect(!s.kv.settings.pin && s.kv.settings.pinHash && /^[0-9a-f]{64}$/.test(s.kv.settings.pinHash.hash), 'PIN is not hashed'); });
     await t.step('Switching students locks it again', async () => {
-      await d.tap(/^Back to/); await d.tap('Switch student'); await d.tap('Demo Student B'); await d.el('h1.hi');
-      await d.tap('Grown-ups'); await d.el('input.bigin'); await d.tap('Cancel');
+      await d.tap('Students menu'); await d.tap(/^Back to/); await d.tap('Switch student'); await d.tap('Demo Student B'); await d.el('h1.hi');
+      await d.tap('Teacher Portal'); await d.el('input.bigin'); await d.tap('Cancel');
     });
   } },
 
@@ -97,7 +101,7 @@ export const SUITES = [
       const boxes = await d.waitFor(() => { const b = d.$$('[data-act="prof-toggle"][data-id="p_demo1"]'); return b.length === 2 && b; }, 'the switches');
       boxes.forEach((b) => b.click()); await sleep(300);
     });
-    await d.tap(/^Back to/);
+    await d.tap('Students menu'); await d.tap(/^Back to/);
     await t.step('Tiles are gone from Home', async () => { await d.el('h1.hi'); expect(!d.buttons('My projects').length && !d.buttons('Messages').length, 'Tiles still showing'); });
     await t.step('Nothing was deleted', async () => { const s = await snap(); expect(s.counts.projects === 1 && s.counts.messages === 1, 'A project or message was deleted'); });
   } },
@@ -105,7 +109,7 @@ export const SUITES = [
   { id: 'word', name: 'Make a word with a drawing', run: async (t, d) => {
     await pickA(d);
     await t.step('Draw and save "cat"', async () => { await drawWord(d, 'cat'); await d.waitFor(() => d.bodyText().includes('cat'), 'the saved word'); });
-    await t.step('"cat" is in the dictionary', async () => { await d.tap('Home'); await d.tap('My Dictionary'); await d.button('cat'); });
+    await t.step('"cat" is in the dictionary', async () => { await goHome(d); await d.tap('My Dictionary'); await d.button('cat'); });
     await t.step('Saved on the device', async () => { const s = await snap(); expect(s.counts.words === 4, `${s.counts.words} words`); });
   } },
 
@@ -182,7 +186,7 @@ export const SUITES = [
     });
     await t.step('Log spontaneous use is a grown-up tool', () => expect(!d.buttons(/Log spontaneous use/).some((b) => !b.closest('details:not([open])')), 'Showing to students'));
     await t.step('Pick a built-in picture (works offline)', async () => {
-      await d.tap(/Pick a picture/);
+      await d.tap(/Built-in pictures/);
       await d.waitFor(() => d.$$('.pbpic').length >= 1, 'the picture grid');
       await d.tap(/Best match/);
       await d.tap('Picture: more');
@@ -196,27 +200,27 @@ export const SUITES = [
     await unlock(d);
     await d.tap(/^Manage/);
     await t.step('Each student starts as Custom (nothing changed)', () => expect(!d.$('[data-act="preset"].on'), 'A setup is already picked'));
-    await t.step('Pre-reader asks first, then applies', async () => {
+    await t.step('Early signer asks first, then applies', async () => {
       await d.tap(d.$('[data-act="preset"][data-id="p_demo1"][data-p="prereader"]'));
       await d.tap('Use it');
-      await d.text('Demo Student A: Pre-reader.');
+      await d.text('Demo Student A: Early signer.');
     });
-    await t.step('Pre-reader: no written words, sound off, Projects and Messages hidden', async () => {
+    await t.step('Early signer: no written words, sound off, Projects and Messages hidden', async () => {
       const s = await readAll('profiles'); const p = s.find((x) => x.id === 'p_demo1').prefs;
       expect(p.preset === 'prereader' && p.hidePrint === true && p.recordSound === false && p.showProjects === false && p.showMessages === false, JSON.stringify(p));
     });
     await t.step('Old settings for this student are kept (video length)', async () => { const s = await readAll('profiles'); expect(s.find((x) => x.id === 'p_demo1').prefs.videoLength === 3, 'Video length changed'); });
     await t.step('Student B is not changed', async () => { const s = await readAll('profiles'); expect(!s.find((x) => x.id === 'p_demo2').prefs.preset, 'Student B changed'); });
-    await d.tap(/^Back to/);
+    await d.tap('Students menu'); await d.tap(/^Back to/);
     await t.step('Student Home shows 2 tiles and no written words', async () => {
       await d.el('h1.hi');
       expect(d.$$('.bigtile').length === 2, `${d.$$('.bigtile').length} tiles`);
       expect(d.doc.body.classList.contains('np'), 'Written words still showing');
     });
-    await t.step('Older student turns everything back on', async () => {
+    await t.step('Advanced signer turns everything back on', async () => {
       await unlock(d); await d.tap(/^Manage/);
       await d.tap(d.$('[data-act="preset"][data-id="p_demo1"][data-p="older"]'));
-      await d.text('Demo Student A: Older student.');
+      await d.text('Demo Student A: Advanced signer.');
       const s = await readAll('profiles'); const p = s.find((x) => x.id === 'p_demo1').prefs;
       expect(p.hidePrint === false && p.showProjects === true && p.showMessages === true && p.recordSound === false, JSON.stringify(p));
     });
@@ -280,7 +284,7 @@ export const SUITES = [
       const kb = m.data.byteLength / 1024; t.note(`${kb.toFixed(0)} KB`);
       expect(kb < 2600, `${kb.toFixed(0)} KB is bigger than expected`);
     });
-    await d.tap(/^Back to/);
+    await d.tap('Students menu'); await d.tap(/^Back to/);
     await t.step('Home shows a sign on Practice: feedback to watch', async () => { await d.el('h1.hi'); expect(!!d.$('[data-act="go-practice"] .badge'), 'No sign on Practice'); });
     await t.step('Practice: tap Watch to see the teacher', async () => {
       await d.tap('Practice');
@@ -289,7 +293,7 @@ export const SUITES = [
       await d.tap('Done');
     });
     await t.step('Once watched, the sign on Home goes away', async () => {
-      await d.tap('Home'); await d.el('h1.hi');
+      await goHome(d); await d.el('h1.hi');
       expect(!d.$('[data-act="go-practice"] .badge'), 'Sign still showing');
       const a = (await readAll('attempts')).find((x) => x.id === 'a_new'); expect(a.fbSeen === true, 'Not marked as watched');
     });
@@ -297,12 +301,12 @@ export const SUITES = [
 
   { id: 'focuspractice', name: 'Practice my This week words', run: async (t, d) => {
     await pickA(d);
-    await t.step('No This week practice before anything is starred', async () => { await d.tap('Practice'); await d.el('main h1'); expect(!d.buttons(/^This week/).length, 'Showing already'); await d.tap('Home'); });
+    await t.step('No This week practice before anything is starred', async () => { await d.tap('Practice'); await d.el('main h1'); expect(!d.buttons(/^This week/).length, 'Showing already'); await goHome(d); });
     await d.tap('My Dictionary'); await d.tap('apple');
     d.$('details.adult').open = true; await sleep(100);
     await d.tap(/Star for This week/); await d.el('input.bigin'); await d.fill('input.bigin', PIN); await d.submit('input.bigin');
     await d.text('Starred for This week.');
-    await d.tap('Home');
+    await goHome(d);
     await t.step('Practice has a This week tile', async () => { await d.tap('Practice'); await d.button(/^This week/); });
     await t.step('One tap starts Sign it back with the This week words', async () => {
       await d.tap(/^This week/);
@@ -346,18 +350,18 @@ export const SUITES = [
   { id: 'messages', name: 'Message board: a grown-up approves first', run: async (t, d) => {
     await pickA(d);
     await t.step('Student A sends a message', async () => {
-      await d.tap('Messages'); await d.tap(/New message/);
+      await d.tap(/New message/);
       await d.fill('#mText', 'hello friends'); await d.tap(/^Send$/);
       await d.text('A grown-up will check it.');
     });
     await t.step('It waits for a grown-up', async () => { const m = (await readAll('messages')).find((x) => x.text === 'hello friends'); expect(m && m.status === 'pending', JSON.stringify(m)); });
-    await d.tap('Home'); await d.tap('Switch student'); await d.tap('Demo Student B'); await d.el('h1.hi');
-    await t.step('Student B cannot see it yet', async () => { await d.tap('Messages'); await sleep(200); expect(!d.bodyText().includes('hello friends'), 'Shown before approval'); });
+    await goHome(d); await d.tap('Switch student'); await d.tap('Demo Student B'); await d.el('h1.hi');
+    await t.step('Student B cannot see it yet', async () => { await sleep(200); expect(!d.bodyText().includes('hello friends'), 'Shown before approval'); });
     await t.step('A grown-up approves it in Review', async () => {
       await unlock(d); await d.text('hello friends');
       await d.tap(d.$('[data-act="rv-msg-ok"]')); await d.text('Approved. Others can see it now.');
     });
-    await t.step('Now Student B sees it', async () => { await d.tap(/^Back to/); await d.tap('Messages'); await d.text('hello friends'); });
+    await t.step('Now Student B sees it', async () => { await d.tap('Students menu'); await d.tap(/^Back to/); await d.text('hello friends'); });
   } },
 
   { id: 'backup', name: 'Backups: ZIP, restore, add from another iPad', run: async (t, d) => {
@@ -409,8 +413,10 @@ export const SUITES = [
 
   { id: 'screens', name: 'Every screen opens without errors', run: async (t, d, ctx) => {
     await pickA(d);
-    for (const tile of ['My Dictionary', 'Practice', 'My projects', 'Messages']) {
-      await t.step(`Student: ${tile}`, async () => { await d.tap(tile); await d.el('main h1'); await d.tap('Home'); });
+    for (const tile of ['My Dictionary', 'Practice', 'My projects']) {
+      await t.step(`Student: ${tile}`, async () => { await d.tap(tile); await d.el('main h1'); await goHome(d); });
+    }
+    { await t.step('Student: Message board on the main page', async () => { await d.el('.board'); });
     }
     await unlock(d);
     for (const tab of ['Review', 'Tracking', 'Manage', 'Settings & backups']) {

@@ -25,6 +25,7 @@ const P = {
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
   play: '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>',
   pause: '<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor" stroke="none"/>',
   camera: '<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/>',
@@ -47,8 +48,16 @@ const P = {
   eraser: '<path d="M20 20H8l-5-5 10-10 8 8-6 7"/>',
   wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/>',
   wifioff: '<path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M14 10.3A10 10 0 0 1 19 13M2 9a15 15 0 0 1 5.5-3.4M12 5a15 15 0 0 1 10 4"/><circle cx="12" cy="20" r="1"/>',
-  hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V3.5a1.5 1.5 0 0 1 3 0V11M14 11V5a1.5 1.5 0 0 1 3 0v8M8 13l-1.6-1.8a1.6 1.6 0 0 0-2.4 2.1L8 19a5 5 0 0 0 4 2h1a5 5 0 0 0 5-5v-3"/>'
+  hand: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V3.5a1.5 1.5 0 0 1 3 0V11M14 11V5a1.5 1.5 0 0 1 3 0v8M8 13l-1.6-1.8a1.6 1.6 0 0 0-2.4 2.1L8 19a5 5 0 0 0 4 2h1a5 5 0 0 0 5-5v-3"/>',
+  sentence: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4v-4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',
+  // Teacher Portal: a teacher pointing at a board
+  teacher: '<rect x="10" y="3" width="11" height="8" rx="1"/><circle cx="6" cy="7" r="2.3"/><path d="M2.5 21v-5a3.5 3.5 0 0 1 3.5-3.5h0a3.5 3.5 0 0 1 3.5 3.5v5"/><path d="M8.5 13.5l5-5"/>',
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>'
 };
+/* A realistic open hand (palm facing out, fingers apart, thumb to the side) for the app logo. */
+const HAND_REAL = '<g fill="#1F2430" stroke="#1F2430" stroke-width="1.6" stroke-linejoin="round"><rect x="7.4" y="10.6" width="10.2" height="9.6" rx="4"/><rect x="8.9" y="17" width="7.2" height="7" rx="1.5"/><rect x="7.5" y="4.3" width="2.4" height="9" rx="1.2" transform="rotate(-7 8.7 12.5)"/><rect x="10.1" y="2.6" width="2.5" height="10.5" rx="1.25" transform="rotate(-1.5 11.35 12.5)"/><rect x="12.8" y="3.4" width="2.4" height="9.6" rx="1.2" transform="rotate(4 14 12.5)"/><rect x="15.3" y="5.9" width="2.1" height="7.6" rx="1.05" transform="rotate(11 16.35 13)"/><rect x="7.3" y="9.2" width="2.6" height="8.2" rx="1.3" transform="rotate(-48 8.6 16.2)"/></g><g fill="#FFFFFF"><rect x="7.4" y="10.6" width="10.2" height="9.6" rx="4"/><rect x="8.9" y="17" width="7.2" height="7" rx="1.5"/><rect x="7.5" y="4.3" width="2.4" height="9" rx="1.2" transform="rotate(-7 8.7 12.5)"/><rect x="10.1" y="2.6" width="2.5" height="10.5" rx="1.25" transform="rotate(-1.5 11.35 12.5)"/><rect x="12.8" y="3.4" width="2.4" height="9.6" rx="1.2" transform="rotate(4 14 12.5)"/><rect x="15.3" y="5.9" width="2.1" height="7.6" rx="1.05" transform="rotate(11 16.35 13)"/><rect x="7.3" y="9.2" width="2.6" height="8.2" rx="1.3" transform="rotate(-48 8.6 16.2)"/></g><path d="M9.6 14.2c.9 1.6 1.2 3.3 1 4.9" fill="none" stroke="#C9CDD6" stroke-width=".55" stroke-linecap="round"/>';
+const teacherPic = (s = 24) => `<img class="teacherpic" src="/img/teacher.png" alt="" width="${s}" height="${s}">`;
+const handLogo = (s = 26) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${HAND_REAL}</svg>`;
 const icon = (n, s = 24) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
 
 const KIND_LABEL = { drawing: 'Drawing', photo: 'Photo', video: 'Video' };
@@ -75,7 +84,7 @@ const DEFAULTS = {
   mirrorPreview: true, captions: true, wordCase: 'lower', hand: 'right', lastBackup: null, phraseLength: 20, practicePic: true, practicePrint: true, practiceCount: 5, hidePrint: false
 };
 const PROFILE_KEYS = ['textSize', 'highContrast', 'reduceMotion', 'celebrate', 'countdown', 'flashCue', 'recordSound', 'videoLength', 'phraseLength', 'mirrorPreview', 'captions', 'wordCase', 'hand', 'practicePic', 'practicePrint', 'practiceCount', 'hidePrint'];
-const PCOLORS = ['#B85C14', '#2F5BD3', '#1E7A4F', '#7A3EB0', '#B42318', '#0B6E7A', '#8A5A00', '#B0125A'];
+const PCOLORS = ['#2B4C9B', '#19706E', '#7A3B74', '#A3243B', '#1B7350', '#8A5A00', '#4B3F9E', '#9C3D5A'];
 const STORES = ['words', 'media', 'projects', 'slt', 'kv', 'profiles', 'phrases', 'messages', 'attempts'];
 const NUMERIC = new Set(['countdown', 'videoLength', 'phraseLength', 'practiceCount']);
 
@@ -203,8 +212,10 @@ async function load(keepId) {
     S.profiles = profiles || [];
     await migrateProfiles(kv);
     S.messages = await getAll('messages');
-    const start = keepId && profileById(keepId) ? keepId : (S.profiles.length === 1 ? S.profiles[0].id : null);
-    if (start) await activateProfile(start); else { S.profileId = null; S.route = { name: 'who' }; }
+    // The app opens on the launch screen: My ASL Hub logo, then Students or Teacher.
+    // Students then go to "Who is signing?" and tap their own picture.
+    const start = keepId && profileById(keepId) ? keepId : null;
+    if (start) await activateProfile(start); else { S.profileId = null; S.route = { name: window.top === window.self ? 'start' : 'who' }; }
   } catch (e) { S.dbError = String(e && e.message || e); }
   applySettings();
   render();
@@ -239,11 +250,20 @@ function mediaInner(v, big, word, raw) {
   }
   return `<img alt="" data-media="${v.mediaId}">`;
 }
+/* The dictionary card shows the flash card picture first. A student can switch a word to show their sign instead. */
+const cardUsesPicture = (w) => !!w.refId && w.cardShows !== 'sign';
+function cardChoiceHTML(cur, hasPic, act) {
+  if (!hasPic) return '';
+  const on = (k) => (k === 'sign' ? cur === 'sign' : cur !== 'sign');
+  const b = (k, label, ic) => `<button class="chip ${on(k) ? 'on' : ''}" data-act="${act}" data-v="${k}" aria-pressed="${on(k)}">${icon(ic, 18)} ${label}</button>`;
+  return `<div class="row cardchoice"><span class="muted">On my dictionary card:</span>${b('pic', 'Picture', 'camera')}${b('sign', 'My sign', 'hand')}</div>`;
+}
 function cardHTML(w) {
   const v = coverOf(w);
+  const pic = cardUsesPicture(w);
   const kinds = [...new Set(w.versions.map((x) => x.kind))];
   return `<button class="card" data-act="open" data-id="${w.id}" aria-label="${esc(fmtWord(w.word))}">
-    <div class="media k-${v ? v.kind : ''}">${mediaInner(v)}<div class="badge">${kinds.map((k) => `<span title="${KIND_LABEL[k]}">${icon(KIND_ICON[k], 16)}</span>`).join('')}</div></div>
+    <div class="media k-${pic ? 'photo' : (v ? v.kind : '')}">${pic ? `<img alt="" data-media="${w.refId}">` : mediaInner(v)}<div class="badge">${kinds.map((k) => `<span title="${KIND_LABEL[k]}">${icon(KIND_ICON[k], 16)}</span>`).join('')}</div></div>
     ${w.focus ? `<span class="focusstar" title="This week">${icon('star', 22)}</span>` : ''}<div class="cw">${esc(fmtWord(w.word))}</div></button>`;
 }
 
@@ -272,34 +292,42 @@ function topbar() {
     const tab = (id, label, ic, act, extra = '') => `<button class="tab ${sec === id ? 'on' : ''}" data-act="${act}" ${sec === id ? 'aria-current="page"' : ''}>${icon(ic, 20)}${label}${extra}</button>`;
     const n = reviewCount();
     return `<header class="top grownbar">
-    <div class="brand"><span class="logo">${icon('lock', 24)}</span><div><div class="bt">Grown-up area</div>${pr ? `<div class="bs">Open: ${esc(pr.name)}</div>` : ''}</div></div>
-    <nav class="tabs" aria-label="Grown-up">${tab('review', 'Review', 'check', 'go-review', n ? ` <span class="badge" aria-label="${n} waiting">${n}</span>` : '')}${tab('slt', 'Tracking', 'chart', 'go-slt')}${tab('manage', 'Manage', 'hand', 'go-manage')}${tab('settings', 'Settings &amp; backups', 'gear', 'go-settings')}</nav>
-    <button class="btn primary" data-act="grown-exit">${icon('back', 20)} Back to ${pr ? esc(pr.name) : 'students'}</button>
+    <div class="brand"><span class="logo logoimg">${teacherPic(44)}</span><div><div class="bt">Teacher Portal</div>${pr ? `<div class="bs">Open: ${esc(pr.name)}</div>` : ''}</div></div>
+    <nav class="tabs" aria-label="Grown-up">${tab('manage', 'Manage', 'hand', 'go-manage')}${tab('review', 'Review', 'check', 'go-review', n ? ` <span class="badge" aria-label="${n} waiting">${n}</span>` : '')}${tab('slt', 'Tracking', 'chart', 'go-slt')}${tab('settings', 'Settings &amp; backups', 'gear', 'go-settings')}</nav>
+    <div class="stumenu-wrap">
+      <button class="studentsbtn" data-act="student-menu" aria-label="Students menu" aria-expanded="${S.stuMenu ? 'true' : 'false'}"><img src="/img/student.png" alt="" width="44" height="44"><span>Students</span>${icon('chevron', 18)}</button>
+      ${S.stuMenu ? `<div class="stumenu" role="menu">
+        ${(pr ? [pr, ...S.profiles.filter((x) => x.id !== pr.id)] : S.profiles).map((x) => `<button role="menuitem" data-act="pick-student" data-id="${x.id}">${avatar(x, 34)}<span>${pr && x.id === pr.id ? `Back to ${esc(x.name)}` : esc(x.name)}</span></button>`).join('')}
+        <button role="menuitem" class="stumenu-start" data-act="go-start">${icon('back', 18)}<span>Opening screen</span></button>
+      </div>` : ''}
+    </div>
     ${net}
   </header>`;
   }
   const showNav = r !== 'who' && !!pr;
   return `<header class="top">
-    <div class="brand"><span class="logo">${icon('hand', 26)}</span><div><div class="bt">My ASL Hub</div></div></div>
+    <div class="brand"><span class="logo logoimg"><img src="/img/mark.png" alt="" width="44" height="44"></span><div><div class="bt">My ASL Hub</div></div></div>
     ${showNav ? `<div class="row studentnav">
-      ${r !== 'home' ? `<button class="navbig" data-act="go-home" aria-label="Home">${icon('hand', 30)}</button>` : ''}
-      <button class="navbig who" data-act="switch-student" aria-label="${S.profiles.length > 1 ? 'Switch student' : esc(pr.name)}" ${S.profiles.length > 1 ? '' : 'disabled'}>${avatar(pr, 40)}</button>
+      <button class="navbig who" data-act="switch-student" aria-label="Switch student">${avatar(pr, 40)}</button>
     </div>` : ''}
-    <button class="lockbtn" data-act="grown-enter" aria-label="Grown-ups">${icon('lock', 20)}</button>
+    <button class="lockbtn" data-act="grown-enter" aria-label="Teacher Portal" title="Teacher Portal">${teacherPic(24)}<span>Teacher Portal</span></button>
   </header>`;
 }
 function netLabel() { return navigator.onLine ? `${icon('wifi', 16)} Saved on this device` : `${icon('wifioff', 16)} Offline · still saving`; }
 
+const STUDENT_SUB = new Set(['dict', 'phrases', 'practice', 'messages', 'projects']);
 function render() {
   if (GROWN_ROUTES.has(S.route.name) && !S.grown) S.route = { name: me() ? 'home' : 'who' };
   const r = S.route.name;
   let html;
   if (S.dbError) html = `<div class="panel"><h2>Saving is turned off</h2><p>This browser blocked storage (${esc(S.dbError)}). If this is a private window, open the app in a normal window.</p></div>`;
-  else html = ({ who: viewWho, home: viewHome, dict: viewDict, word: viewWord, new: viewNew, phrases: viewPhrases, phrase: viewPhrase, practice: viewPractice, review: viewReview, manage: viewManage, messages: viewMessages, projects: viewProjects, project: viewProject, slt: viewSlt, sltNew: viewSltNew, sltQuick: viewSltQuick, settings: viewSettings }[r] || viewHome)();
-  $('#app').innerHTML = (SANDBOX ? `<div class="sandboxbar">${window.top === window.self ? 'Practice copy · made-up students · <a href="/">Back to my app</a>' : 'Test copy · made-up students'}</div>` : '') + topbar() + `<main id="main">${S.grown ? backupBanner() : ''}${html}</main>` + devkitButton();
+  else html = ({ start: viewStart, who: viewWho, home: viewHome, dict: viewDict, word: viewWord, new: viewNew, phrases: viewPhrases, phrase: viewPhrase, practice: viewPractice, review: viewReview, manage: viewManage, messages: viewMessages, projects: viewProjects, project: viewProject, slt: viewSlt, sltNew: viewSltNew, sltQuick: viewSltQuick, settings: viewSettings }[r] || viewHome)();
+  const backHome = !S.grown && me() && STUDENT_SUB.has(r) ? `<button class="btn ghost backhome" data-act="go-home">${icon('back', 20)} Back</button>` : '';
+  if (backHome) html = backHome + html;
+  $('#app').innerHTML = (SANDBOX ? `<div class="sandboxbar">${window.top === window.self ? 'Practice copy · made-up students · <a href="/">Back to my app</a>' : 'Test copy · made-up students'}</div>` : '') + (r === 'start' ? '' : topbar()) + `<main id="main" class="${r === 'start' ? 'launchmain' : ''}">${S.grown ? '<div class="teacherbanner" aria-hidden="true"><img src="/img/signers.png" alt="" width="1400" height="393"></div>' + backupBanner() : ''}${html}</main>` + devkitButton();
   hydrate($('#app'));
   if (r === 'settings') fillStorageInfo();
-  if (r === 'messages') markRead();
+  if (r === 'messages' || r === 'home') markRead();
   document.body.classList.toggle('grown', !!S.grown);
 }
 function go(route) { S.route = route; render(); window.scrollTo(0, 0); if (route.name === 'who' && typeof tryUpdate === 'function') tryUpdate(); }
@@ -365,7 +393,7 @@ function viewWord() {
         <button class="capbtn" data-act="add-ver" data-kind="video">${icon('video', 32)}Video</button>
       </div>
       <button class="btn blue big" data-act="to-project">${icon('folder')} Use in a project${inProjects ? ` <small>(in ${inProjects})</small>` : ''}</button>
-      <details class="adult"><summary>${icon('lock', 18)} Grown-up tools</summary>
+      <details class="adult"><summary>${teacherPic(24)} Grown-up tools</summary>
         <div class="stack" style="margin-top:10px">
           <button class="btn ghost" data-act="focus-toggle">${icon('star')} ${w.focus ? 'Take off This week' : 'Star for This week'}</button>
           <button class="btn ghost" data-act="log-word">${icon('chart')} Log spontaneous use${uses ? ` <small>(${uses} logged)</small>` : ''}</button>
@@ -410,6 +438,7 @@ function viewNew() {
         <button class="btn ghost" data-act="cap" data-kind="file">${icon('file')} Choose a picture or video I already have</button></div>
       <div class="panel step"><span class="lbl">Picture for my flash card <small class="muted">(optional)</small></span>
         ${d.ref ? `<div class="refimg"><img alt="" src="${d.ref.url}"></div>` : '<p class="muted" style="margin:0">A picture helps me remember the word, even before I can read it.</p>'}
+        ${cardChoiceHTML(d.cardShows, !!d.ref, 'draft-shows')}
         <div class="row"><button class="btn blue" data-act="draft-pic">${icon('camera')} ${d.ref ? 'Change picture' : 'Add a picture'}</button>${d.ref ? '<button class="btn ghost" data-act="draft-pic-clear">Remove</button>' : ''}</div></div>
       <div class="panel step"><label class="lbl" for="catSel">Put it with</label>
         <select id="catSel" class="sel">${CATEGORIES.map((c) => `<option ${c === d.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
@@ -651,7 +680,7 @@ function viewSettings() {
       ${sw('hidePrint', 'Hide written words on cards', 'For students who cannot read print yet. Cards, pickers and projects show signs and pictures only.')}
       ${sw('captions', 'Show the word on videos', 'The written word stays on screen while a video plays.')}
       ${sw('mirrorPreview', 'Mirror the camera preview', 'Like looking in a mirror. Saved photos and videos are not mirrored.')}
-      ${sel('hand', 'Signing hand', 'Moves the drawing tools to the other side.', [['right', 'Right-handed'], ['left', 'Left-handed']])}
+      ${sel('hand', 'Dominant hand', 'The hand you sign with most. Moves the drawing tools to the other side.', [['right', 'Right-handed'], ['left', 'Left-handed']])}
       ${sel('celebrate', 'Celebration', 'Shown when a new word is saved.', [['flash', 'Screen flash + star'], ['stars', 'Star only'], ['none', 'Short message only']])}
       ${sel('wordCase', 'How words are written', '', [['lower', 'lowercase'], ['upper', 'UPPERCASE'], ['asis', 'As typed']])}
       ${sel('textSize', 'Text size', '', [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']])}
@@ -1254,11 +1283,12 @@ function projectPicker(w) {
 /* ---------- reference picture (helps remember the sign) ---------- */
 function refPanel(w) {
   return `<div class="panel stack"><h3>${icon('camera', 20)} Picture to help me remember</h3>
-    ${w.refId ? `<div class="refimg"><img alt="Picture for ${esc(w.word)}" data-media="${w.refId}"></div>` : '<p class="muted" style="margin:0">No picture yet. Pick one from the built-in pictures, or use your own.</p>'}
-    <div class="row"><button class="btn blue" data-act="ref-builtin">${icon('star')} Pick a picture</button>
+    ${w.refId ? `<div class="refimg"><img alt="Picture for ${esc(w.word)}" data-media="${w.refId}"></div>` : '<p class="muted" style="margin:0">No picture yet. Add your own picture, or pick a built-in one.</p>'}
+    ${cardChoiceHTML(w.cardShows, !!w.refId, 'card-shows')}
+    <div class="row"><button class="btn blue" data-act="ref-file">${icon('upload')} Choose a picture</button>
       <button class="btn" data-act="ref-paste">${icon('file')} Paste</button>
-      <button class="btn ghost" data-act="ref-file">${icon('upload')} Choose file</button>
-      <button class="btn ghost" data-act="ref-photo">${icon('camera')} Take a photo</button>
+      <button class="btn" data-act="ref-photo">${icon('camera')} Take a photo</button>
+      <button class="btn ghost" data-act="ref-builtin">${icon('star')} Built-in pictures</button>
       ${w.refId ? `<button class="btn danger" data-act="ref-clear">${icon('trash')} Remove</button>` : ''}</div>
     <div id="pasteZone" class="pastezone" contenteditable="true" role="textbox" aria-label="Paste a picture here" inputmode="none" spellcheck="false">Tap here, then choose Paste</div>
     <small class="muted">The built-in pictures work without internet. Every picture stays on this device.</small></div>`;
@@ -1299,7 +1329,26 @@ document.addEventListener('click', (e) => {
 /* ================= My ASL Hub: students, home, messages, phrases, practice ================= */
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const initialOf = (n) => (String(n || '?').trim()[0] || '?').toUpperCase();
-const avatar = (p, size = 48) => `<span class="avatar" style="width:${size}px;height:${size}px;background:${p.color || '#4E5565'};font-size:${Math.round(size * 0.5)}px" aria-hidden="true">${esc(initialOf(p.name))}</span>`;
+/* Older student colours shown in the matching new jewel tone (the saved colour is not changed). */
+const OLD_COLOR = { '#B85C14': '#2B4C9B', '#2F5BD3': '#19706E', '#1E7A4F': '#7A3B74', '#7A3EB0': '#A3243B', '#B42318': '#1B7350', '#0B6E7A': '#8A5A00', '#B0125A': '#9C3D5A' };
+const jewel = (c) => OLD_COLOR[String(c || '').toUpperCase()] || c || '#575371';
+const avatar = (p, size = 48) => `<span class="avatar ${p.photoId ? 'hasphoto' : ''}" style="width:${size}px;height:${size}px;background:${jewel(p.color)};font-size:${Math.round(size * 0.5)}px" aria-hidden="true">${p.photoId ? `<img alt="" data-media="${p.photoId}">` : esc(initialOf(p.name))}</span>`;
+/* A student's own picture. It is saved on this device only, like every other picture. */
+async function setStudentPhoto(pr, how) {
+  let blob = null;
+  if (how === 'file') { const f = await pickFile('image/*'); if (f && f.kind === 'photo') blob = f.blob; }
+  else { const c = await openCamera('photo'); if (c) blob = c.blob; }
+  if (!blob) return false;
+  try {
+    const id = await putMedia(await downscale(blob, 400));
+    const old = pr.photoId; pr.photoId = id; await putOne('profiles', pr); if (old) await deleteMedia(old);
+    toast('New picture saved.'); return true;
+  } catch (e) { toast('Could not save the picture. ' + saveWhy(e)); return false; }
+}
+async function clearStudentPhoto(pr) {
+  const old = pr.photoId; if (!old) return;
+  delete pr.photoId; await putOne('profiles', pr); await deleteMedia(old); toast('Picture removed.');
+}
 const stampOf = (r) => String(r.createdAt || r.at || '');
 const byNewest = (a, b) => stampOf(b).localeCompare(stampOf(a));
 const byOldest = (a, b) => stampOf(a).localeCompare(stampOf(b));
@@ -1315,8 +1364,20 @@ async function shareBlob(blob, filename, text) {
 }
 
 /* ----- who is signing ----- */
+function viewStart() {
+  return `<div class="launch">
+    <img class="launchlogo" src="/img/logo.png" alt="My ASL Hub" width="360" height="360">
+    <div class="launchbtns">
+      <button class="launchbtn students" data-act="go-who"><img src="/img/student.png" alt="" width="180" height="180"><span>Students</span></button>
+      <button class="launchbtn teacher" data-act="teacher-start"><img src="/img/teacher.png" alt="" width="180" height="180"><span>Teacher</span></button>
+    </div>
+  </div>`;
+}
 function viewWho() {
-  return `<div class="stack" style="align-items:center;margin-top:24px;text-align:center"><h1>Who is signing?</h1>
+  return `<div class="stack" style="align-items:center;margin-top:24px;text-align:center">
+    ${window.top === window.self ? `<button class="btn ghost backstart" data-act="go-start">${icon('back', 20)} Back</button>` : ''}
+    <img class="whopic" src="/img/chat.png" alt="" width="300" height="160">
+    <h1>Who is signing?</h1>
     <div class="whogrid">${S.profiles.map((p) => `<button class="whobtn" data-act="pick-student" data-id="${p.id}">${avatar(p, 96)}<span>${esc(p.name)}</span></button>`).join('')}
 </div></div>`;
 }
@@ -1344,6 +1405,7 @@ async function deleteStudent(id) {
     if (m.fromId === id || onlyTo) { await dm(m.mediaId, m.posterId); await delOne('messages', m.id); }
     else if (Array.isArray(m.to) && m.to.includes(id)) { m.to = m.to.filter((t) => t !== id); await putOne('messages', m); }
   }
+  await deleteMedia(pr.photoId);
   await delOne('profiles', id); S.profiles = S.profiles.filter((p) => p.id !== id);
   S.messages = await getAll('messages');
   if (S.profileId === id) { await activateProfile(S.profiles[0].id); }
@@ -1351,7 +1413,7 @@ async function deleteStudent(id) {
 }
 function studentsPanelHTML() {
   return `<div class="panel"><h2>Students on this device</h2><p class="muted" style="margin:6px 0">Each student has their own words, phrases, practice and settings. A grown-up checks messages before other students see them.</p>
-    ${S.profiles.map((p) => `<div class="setrow"><span class="row">${avatar(p, 36)}<b>${esc(p.name)}</b>${p.id === S.profileId ? ' <small>(open now)</small>' : ''}</span><span class="row"><button class="btn ghost" data-act="rename-student" data-id="${p.id}">Rename</button>${S.profiles.length > 1 ? `<button class="btn danger" data-act="del-student" data-id="${p.id}">Delete</button>` : ''}</span></div>`).join('')}
+    ${S.profiles.map((p) => `<div class="setrow"><span class="row">${avatar(p, 36)}<b>${esc(p.name)}</b>${p.id === S.profileId ? ' <small>(open now)</small>' : ''}</span><span class="row"><button class="btn ghost" data-act="student-photo" data-id="${p.id}">${icon('camera', 18)} Picture</button>${p.photoId ? `<button class="btn ghost" data-act="student-photo-clear" data-id="${p.id}">Remove picture</button>` : ''}<button class="btn ghost" data-act="rename-student" data-id="${p.id}">Rename</button>${S.profiles.length > 1 ? `<button class="btn danger" data-act="del-student" data-id="${p.id}">Delete</button>` : ''}</span></div>`).join('')}
     <div class="row" style="margin-top:10px"><button class="btn" data-act="add-student">${icon('plus')} Add a student</button></div></div>`;
 }
 function schoolYearPanelHTML() {
@@ -1417,14 +1479,20 @@ const showsMessages = (pr) => !pr || !pr.prefs || pr.prefs.showMessages !== fals
 function viewHome() {
   const pr = me();
   const unread = visibleMessages().filter((m) => m.fromId !== S.profileId && !(m.readBy && m.readBy[S.profileId])).length;
-  const tile = (act, ic, title, extra = '') => `<button class="bigtile" data-act="${act}" aria-label="${title}"><span class="bigtile-ic">${icon(ic, 64)}</span><span class="bigtile-t">${title}</span>${extra}</button>`;
+  const tile = (act, ic, title, extra = '') => `<button class="bigtile" data-act="${act}" aria-label="${title}"><span class="bigtile-ic">${icon(ic, 56)}</span><span class="bigtile-t">${title}</span>${extra}</button>`;
   const tiles = [
     tile('go-dict', 'book', 'My Dictionary'),
     tile('go-practice', 'star', 'Practice', unseenFeedback().filter((a) => a.feedbackMediaId).length ? `<span class="badge big" aria-label="Teacher feedback to watch">${icon('play', 22)}</span>` : ''),
-    showsProjects(pr) ? tile('go-projects', 'folder', 'My projects') : '',
-    showsMessages(pr) ? tile('go-messages', 'sentence', 'Messages', unread ? `<span class="badge big" aria-label="${unread} new">${unread}</span>` : '') : ''
+    showsProjects(pr) ? tile('go-projects', 'folder', 'My projects') : ''
   ].join('');
-  return `<h1 class="hi">Hi, ${esc(pr ? pr.name : '')}!</h1>${a2hsBanner()}<div class="bigtiles">${tiles}</div>`;
+  const all = visibleMessages(); const shown = all.slice(0, 5);
+  const board = showsMessages(pr) ? `<section class="board" aria-label="Message board">
+    <div class="board-head"><h2>${unread ? `<span class="newstar" aria-label="${unread} new">${icon('star', 30)}</span>` : ''}Message board</h2>
+      <button class="btn primary" data-act="msg-new">${icon('plus')} New message</button></div>
+    <div class="msgs">${shown.length ? shown.map(msgHTML).join('') : '<p class="muted">No messages yet.</p>'}</div>
+    ${all.length > shown.length ? `<button class="btn ghost" data-act="go-messages">See older messages</button>` : ''}
+  </section>` : '';
+  return `<div class="row hirow">${pr ? `<button class="mepic" data-act="my-photo" aria-label="Change my picture">${avatar(pr, 72)}<span class="mepic-cam">${icon('camera', 18)}</span></button>` : ''}<h1 class="hi">Hi, ${esc(pr ? pr.name : '')}!</h1></div>${a2hsBanner()}<div class="bigtiles">${tiles}</div>${board}`;
 }
 function viewMessages() {
   const msgs = visibleMessages().slice(0, 30);
@@ -1435,9 +1503,12 @@ function viewMessages() {
 }
 /* ----- ready-made setups (presets). Record sound stays off in every one. ----- */
 const PRESETS = {
-  prereader: { label: 'Pre-reader', hint: 'Pictures and signs only. No written words. Bigger text. Projects and Messages hidden.', v: { hidePrint: true, captions: false, textSize: 'large', practicePrint: false, practicePic: true, recordSound: false, showProjects: false, showMessages: false } },
-  beginning: { label: 'Beginning reader', hint: 'Pictures with big words and captions. Projects on, Messages hidden.', v: { hidePrint: false, captions: true, textSize: 'large', practicePrint: true, practicePic: true, recordSound: false, showProjects: true, showMessages: false } },
-  older: { label: 'Older student', hint: 'Everything on, normal text size.', v: { hidePrint: false, captions: true, textSize: 'normal', practicePrint: true, practicePic: true, recordSound: false, showProjects: true, showMessages: true } }
+  // Levels follow the ECC rubric (Early, Emerging, Intermediate, Advanced), matched to the CASLLS stages and the
+  // ECC Communication > ASL Development subskills (sign only). The saved ids stay the same as before.
+  prereader: { label: 'Early signer', hint: 'Like CASLLS Pre-Verbal: watches the signer, uses gestures and first signs. ASL focus: attending, facial expressions, first handshapes. In the app: pictures and signs only, no written words, bigger text. Projects and Messages hidden.', v: { hidePrint: true, captions: false, textSize: 'large', practicePrint: false, practicePic: true, recordSound: false, showProjects: false, showMessages: false } },
+  beginning: { label: 'Emerging signer', hint: 'Like CASLLS Pre-Sentence: single signs growing into 2–3 sign combinations. ASL focus: handshapes and fingerspelling, more signed vocabulary. In the app: pictures with big words and captions. Projects on, Messages hidden.', v: { hidePrint: false, captions: true, textSize: 'large', practicePrint: true, practicePic: true, recordSound: false, showProjects: true, showMessages: false } },
+  intermediate: { label: 'Intermediate signer', hint: 'Like CASLLS Simple Sentence: signs simple sentences, asks and answers questions. ASL focus: conveys the message clearly, facial expressions as grammar. In the app: pictures, words and captions, bigger text. Projects and the message board on.', v: { hidePrint: false, captions: true, textSize: 'large', practicePrint: true, practicePic: true, recordSound: false, showProjects: true, showMessages: true } },
+  older: { label: 'Advanced signer', hint: 'Like CASLLS Complex Sentence: longer signed sentences and stories. ASL focus: classifiers and movement of signs, variety of vocabulary. In the app: everything on, normal text size.', v: { hidePrint: false, captions: true, textSize: 'normal', practicePrint: true, practicePic: true, recordSound: false, showProjects: true, showMessages: true } }
 };
 function presetOf(pr) {
   const p = pr && pr.prefs || {}; const pre = PRESETS[p.preset];
@@ -1572,7 +1643,7 @@ function viewPhrase() {
     <button class="btn" data-act="ph-send">${icon('plus')} Send as a message</button>
     ${ph.checked ? `<div class="ok">${icon('check', 16)} Teacher checked</div>` : ''}
     ${known.length ? `<div class="lbl">Words in my dictionary</div><div class="chips">${known.map((w) => `<button class="chip" data-act="open" data-id="${w.id}">${esc(fmtWord(w.word))}</button>`).join('')}</div>` : ''}
-    <details class="adult"><summary>${icon('lock', 18)} Grown-up tools</summary><div class="stack" style="margin-top:10px">
+    <details class="adult"><summary>${teacherPic(24)} Grown-up tools</summary><div class="stack" style="margin-top:10px">
       <button class="btn ghost" data-act="ph-check">${icon('check')} ${ph.checked ? 'Remove teacher check' : 'Mark teacher checked'}</button>
       <button class="btn ghost" data-act="ph-edit">${icon('pencil')} Change the words</button>
       <button class="btn ghost" data-act="ph-share">${icon('upload')} Share or save the video</button>
@@ -1634,10 +1705,10 @@ function pickPicture(label) {
   return new Promise((resolve) => {
     const el = openLayer(`<div class="sheet"><h2>Picture for “${esc(label || 'this card')}”</h2>
       <div class="stack">
-        <button class="btn blue wide" data-pc="builtin">${icon('star')} Pick a built-in picture</button>
+        <button class="btn blue wide" data-pc="file">${icon('upload')} Choose from my pictures</button>
         <button class="btn wide" data-pc="paste">${icon('file')} Paste a picture</button>
         <button class="btn wide" data-pc="photo">${icon('camera')} Take a photo</button>
-        <button class="btn wide" data-pc="file">${icon('upload')} Choose from my pictures</button>
+        <button class="btn ghost wide" data-pc="builtin">${icon('star')} Built-in pictures</button>
         <div id="picZone" class="pastezone" contenteditable="true" role="textbox" aria-label="Paste a picture here" inputmode="none" spellcheck="false">Tap here, then choose Paste</div>
         <small class="muted">The picture stays on this device.</small>
       </div><button class="btn ghost" data-pc="no">Cancel</button></div>`);
@@ -1838,7 +1909,11 @@ document.addEventListener('click', async (e) => {
     case 'grown-enter':
     case 'go-review': if (await adult()) { S.grown = true; S.review = { attempts: await getAll('attempts') }; go({ name: 'review' }); } break;
     case 'go-manage': if (await adult()) { S.grown = true; go({ name: 'manage' }); } break;
-    case 'grown-exit': S.grown = false; S.adultUntil = 0; go({ name: me() ? 'home' : 'who' }); break;
+    case 'grown-exit': S.grown = false; S.adultUntil = 0; go({ name: me() ? 'home' : 'start' }); break;
+    case 'go-start': S.stuMenu = false; S.grown = false; S.adultUntil = 0; S.profileId = null; go({ name: 'start' }); break;
+    case 'go-who': go({ name: 'who' }); break;
+    case 'student-menu': S.stuMenu = !S.stuMenu; render(); break;
+    case 'teacher-start': if (await adult()) { S.grown = true; go({ name: 'manage' }); } break;
     case 'go-messages': go({ name: 'messages' }); break;
     case 'selfcheck': openTester(); break;
     case 'tour': runTour(); break;
@@ -1857,8 +1932,23 @@ document.addEventListener('click', async (e) => {
       try { await putOne('profiles', pr); } catch (err) { toast('Could not save. ' + saveWhy(err)); }
       render(); break;
     }
-    case 'switch-student': if (S.profiles.length < 2) break; S.adultUntil = 0; S.grown = false; S.route = { name: 'who' }; render(); break;
-    case 'pick-student': S.adultUntil = 0; S.grown = false; await activateProfile(b.dataset.id); render(); window.scrollTo(0, 0); break;
+    case 'my-photo': {
+      const pr = me(); if (!pr) break;
+      const el = openLayer(`<div class="sheet"><h2>My picture</h2><div class="stack">
+        <button class="btn blue wide" data-mp="camera">${icon('camera')} Take a picture of me</button>
+        <button class="btn wide" data-mp="file">${icon('upload')} Choose a picture</button>
+        <small class="muted">Your picture stays on this iPad.</small></div><button class="btn ghost" data-mp="no">Cancel</button></div>`);
+      el.addEventListener('click', async (e) => {
+        const x = e.target.closest('[data-mp]'); if (!x) return;
+        closeLayer(el); if (x.dataset.mp === 'no') return;
+        if (await setStudentPhoto(pr, x.dataset.mp)) render();
+      });
+      break;
+    }
+    case 'student-photo': { if (!(await adult())) return; const pr = profileById(b.dataset.id); if (pr && await setStudentPhoto(pr, 'camera')) render(); break; }
+    case 'student-photo-clear': { if (!(await adult())) return; const pr = profileById(b.dataset.id); if (pr) { await clearStudentPhoto(pr); render(); } break; }
+    case 'switch-student': S.adultUntil = 0; S.grown = false; S.route = { name: 'who' }; render(); break;
+    case 'pick-student': S.stuMenu = false; S.adultUntil = 0; S.grown = false; await activateProfile(b.dataset.id); render(); window.scrollTo(0, 0); break;
     case 'add-student': await addStudent(); break;
     case 'rename-student': {
       if (!(await adult())) return; const pr = profileById(b.dataset.id); if (!pr) return;
@@ -1871,7 +1961,7 @@ document.addEventListener('click', async (e) => {
     case 'msg-adult': if (await adult()) composeMessage({ fromAdult: true }); break;
     case 'msg-view': {
       const m = S.messages.find((x) => x.id === b.dataset.id); if (!m || !m.mediaId) return;
-      const el = openLayer(`<div class="sheet"><h2>${esc(senderOf(m).name)}</h2><div class="bigcard"><div class="media k-${m.kind}">${m.kind === 'video' ? `<video controls playsinline autoplay muted data-media="${m.mediaId}"></video>` : `<img alt="" data-media="${m.mediaId}">`}</div>${m.text ? `<div class="cw" style="font-size:1.5rem">${esc(m.text)}</div>` : ''}</div><div class="row"><button class="btn ghost" data-m="share">${icon('lock', 18)} Grown-up: share or save</button><button class="btn" data-m="close">Close</button></div></div>`);
+      const el = openLayer(`<div class="sheet"><h2>${esc(senderOf(m).name)}</h2><div class="bigcard"><div class="media k-${m.kind}">${m.kind === 'video' ? `<video controls playsinline autoplay muted data-media="${m.mediaId}"></video>` : `<img alt="" data-media="${m.mediaId}">`}</div>${m.text ? `<div class="cw" style="font-size:1.5rem">${esc(m.text)}</div>` : ''}</div><div class="row"><button class="btn ghost" data-m="share">${teacherPic(24)} Grown-up: share or save</button><button class="btn" data-m="close">Close</button></div></div>`);
       hydrate(el);
       el.addEventListener('click', async (ev) => {
         if (ev.target === el) return closeLayer(el);
@@ -1960,6 +2050,8 @@ document.addEventListener('click', async (e) => {
     case 'game-which': practiceSetup('which'); break;
     case 'game-phrase': practiceSetup('phrase'); break;
     case 'draft-pic': { const blob = await pickPicture((S.draft && S.draft.word || '').trim() || 'picture'); if (blob && S.draft) { const small = await downscale(blob, 1000); if (S.draft.ref) URL.revokeObjectURL(S.draft.ref.url); S.draft.ref = { blob: small, url: URL.createObjectURL(small) }; render(); } break; }
+    case 'draft-shows': if (S.draft) { S.draft.cardShows = b.dataset.v; render(); } break;
+    case 'card-shows': { const w = wordById(S.route.id); if (!w) return; w.cardShows = b.dataset.v; w.updatedAt = now(); try { await putOne('words', w); } catch (err) { return toast('Could not save. ' + saveWhy(err)); } toast(b.dataset.v === 'sign' ? 'My sign is on the card now.' : 'The picture is on the card now.'); render(); break; }
     case 'draft-pic-clear': if (S.draft && S.draft.ref) { URL.revokeObjectURL(S.draft.ref.url); S.draft.ref = null; render(); } break;
     case 'ref-photo': { const w = wordById(S.route.id); if (!w) return; const c = await openCamera('photo'); if (c) { if (await setPicture(w, 'words', c.blob)) { toast('Picture saved.'); render(); } } break; }
     case 'ph-pic': { const p = phr(); if (!p) return; const blob = await pickPicture(p.text); if (blob && await setPicture(p, 'phrases', blob)) { toast('Picture saved.'); render(); } break; }
@@ -2047,6 +2139,7 @@ document.addEventListener('click', async (e) => {
       const ver = await addVersion(w, d.pending);
       if (!ver) { b.disabled = false; return; }
       if (d.ref) { if (!w.refId) { try { await setPicture(w, 'words', d.ref.blob); } catch (err) { /* picture is optional */ } } URL.revokeObjectURL(d.ref.url); }
+      if (d.cardShows && w.refId && w.cardShows !== d.cardShows) { w.cardShows = d.cardShows; try { await putOne('words', w); } catch (err) { /* optional */ } }
       if (isNew) S.words.push(w);
       clearPending(); S.draft = null;
       celebrate(isNew ? 'New word saved!' : 'Added another way!');
@@ -2216,7 +2309,7 @@ const BOOTED = Date.now();
 let applyUpdate = null; let stale = null; let swReg = null;
 function safeMoment() {
   if ($$('#layers > .layer').length || (S.draft && S.draft.pending) || (S.sltDraft && S.sltDraft.media)) return false;
-  return document.visibilityState === 'hidden' || Date.now() - BOOTED < 15000 || S.route.name === 'who';
+  return document.visibilityState === 'hidden' || Date.now() - BOOTED < 15000 || S.route.name === 'who' || S.route.name === 'start';
 }
 async function hardRefresh(build) {
   const key = 'hub-refreshed-' + build;

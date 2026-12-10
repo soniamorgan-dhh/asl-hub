@@ -39,3 +39,34 @@ Never commit student names, videos, backups or other student information. Test d
 - **Ready-made setups** in Manage: Pre-reader, Beginning reader and Older student. Record sound stays off. Students keep their own settings ("Custom") until a setup is picked.
 - **Quick log:** Tracking opens on a quick logger (tap the word, then Save; the other answers stay picked). Reports has **Print IEP summary**.
 - The Dev Kit has suites for each feature: focus, dictswitch, presets and quicklog.
+
+## v3.10 (Dec 2026, test copy): the teacher's edits
+- **Teacher Portal:** the padlock is now a Teacher Portal button (a teacher at a board), and the grown-up area is called Teacher Portal.
+- **Home button** is always in the top bar for students.
+- **Realistic hand** for the logo and the iPad home-screen icon.
+- **Student pictures:** a student taps their circle on Home to take or choose their own picture. It stays on the iPad and is in backups. Grown-ups can change or remove it in Manage.
+- **Dictionary cards show the flash card picture first.** On the word page (and when making a word) a student picks "Picture" or "My sign" for the card.
+- **Own pictures first:** Choose a picture, Paste and Take a photo come before Built-in pictures.
+- **Manage is the first tab** in the Teacher Portal.
+- **Signer wording:** setups are Emerging signer, Developing signer and Older student. "Signing hand" is now "Dominant hand".
+
+## v3.11 (Dec 2026, test copy)
+- **Opens on "Who is signing?"** every time, so each student taps their own picture. The student button in the top bar goes back to it.
+- **New look:** soft jewel tones (sapphire, dusty teal, plum, amber) on a pale pearl background, softer borders and more space. One very readable font everywhere (Atkinson Hyperlegible Next). Each Home tile has its own colour.
+- Messages tile icon fixed (it was blank).
+
+## v3.12 (Dec 2026, test copy)
+- **Launch screen:** the app opens on the My ASL Hub logo with two big buttons, **Students** and **Teacher**.
+  Students goes to "Who is signing?" (with a Back button to the launch screen). Teacher asks for the PIN, then opens the Teacher Portal on Manage.
+- **Home buttons:** a student's Home goes to their own main page. In the Teacher Portal, Home goes to Manage.
+  "Leave Teacher Portal" goes back to the launch screen when no student is open.
+- **New logo** in the top bar and as the iPad home-screen icon. Pictures are in `public/img/` (the teacher's own Canva art): Students and Teacher buttons, a row of signers on the launch screen, and two kids chatting on "Who is signing?".
+
+## v3.13 (Dec 2026, test copy)
+- **Students menu** in the Teacher Portal (in place of "Back to …"): tap it to pick any student, or go to the opening screen.
+- **No Home button.** Student pages have a Back button to the main page instead.
+- **Setups use the ECC levels:** Early, Emerging, Intermediate and Advanced signer, each matched to a CASLLS stage
+  (Pre-Verbal, Pre-Sentence, Simple Sentence, Complex Sentence) and the ECC ASL Development subskills. Saved setups keep working.
+- **One teacher picture everywhere** (Teacher button, Teacher Portal logo and button, Grown-up tools).
+- **Soft banner** of the five signers (background removed) across the top of the Teacher Portal. Removed from the opening screen.
+- **Message board** on the student's main page, with a twinkling star for new messages, instead of a Messages tile.

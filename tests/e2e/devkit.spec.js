@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { students } from './start.js';
 import { seedV2, snapshot } from '../fixture-v2.js';
 
 async function openKit(page) {
@@ -6,6 +7,7 @@ async function openKit(page) {
   await page.goto('/__seed');
   await page.evaluate(`(${seedV2.toString()})(indexedDB)`); // the "real" data, which must not change
   await page.goto('/');
+  await students(page);
   const before = await page.evaluate(`(${snapshot.toString()})(indexedDB)`);
   // fixed in the top right on every screen, even before a student is picked
   const btn = page.getByRole('button', { name: 'Dev Kit tester' });

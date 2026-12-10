@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { students } from './start.js';
 import { seedV2, snapshot } from '../fixture-v2.js';
 
 const SEED_URL = '/__seed';
@@ -24,6 +25,7 @@ test('1. old v2 data moves to v3 with every record and byte kept', async ({ page
   const before = await run(page, snapshot);
   const w = watch(page);
   await page.goto('/');
+  await students(page);
   await expect(page.getByRole('heading', { name: 'Who is signing?' })).toBeVisible();
   await expect(page.getByText('Demo Student A')).toBeVisible();
   await expect(page.getByText('Demo Student B')).toBeVisible();
@@ -40,6 +42,7 @@ test('2. migrated words, versions and settings show in the app', async ({ page }
   await openBlank(page);
   await run(page, seedV2);
   await page.goto('/');
+  await students(page);
   await page.getByText('Demo Student A').click();
   await page.getByRole('button', { name: 'My Dictionary' }).click();
   await expect(page.getByRole('button', { name: 'apple' })).toBeVisible();
@@ -47,7 +50,7 @@ test('2. migrated words, versions and settings show in the app', async ({ page }
   // per-student prefs carried over: Demo Student A had text size "large"
   await expect(page.locator('html')).toHaveClass(/fs-large/);
   // Settings (PIN from the old app still works) shows what was moved
-  await page.getByRole('button', { name: 'Grown-ups' }).click();
+  await page.getByRole('button', { name: 'Teacher Portal' }).click();
   await page.locator('input.bigin').fill('1234');
   await page.locator('input.bigin').press('Enter');
   await page.getByRole('button', { name: /^Settings/ }).click();
@@ -59,8 +62,10 @@ test('3. works offline after the first visit, with bundled fonts', async ({ page
   await openBlank(page);
   await run(page, seedV2);
   await page.goto('/');
+  await students(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload(); // now controlled by the service worker
+  await students(page);
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   // Everything the app needs must be in the offline cache: the page, scripts, styles and both fonts.
@@ -72,8 +77,8 @@ test('3. works offline after the first visit, with bundled fonts', async ({ page
   expect(cached).toContain('/index.html');
   expect(cached.some((u) => /\/assets\/index-.*\.js$/.test(u))).toBe(true);
   expect(cached.some((u) => /\/assets\/index-.*\.css$/.test(u))).toBe(true);
-  expect(cached.some((u) => /atkinson-hyperlegible-latin-400/.test(u))).toBe(true);
-  expect(cached.some((u) => /fredoka-latin-600/.test(u))).toBe(true);
+  expect(cached.some((u) => /atkinson-hyperlegible-next-latin-400/.test(u))).toBe(true);
+  expect(cached.some((u) => /atkinson-hyperlegible-next-latin-700/.test(u))).toBe(true);
   // Playwright's WebKit cannot load pages from a service worker while set offline
   // (its network emulation sits in front of the worker). The real-iPad Airplane Mode
   // check covers Safari; Chromium does the full offline reload here.
@@ -81,9 +86,10 @@ test('3. works offline after the first visit, with bundled fonts', async ({ page
   await context.setOffline(true);
   const w = watch(page);
   await page.goto('/');
+  await students(page);
   await expect(page.getByRole('heading', { name: 'Who is signing?' })).toBeVisible();
   // load both fonts from the offline cache (a face only loads once text uses it)
-  const fonts = await page.evaluate(async () => [(await document.fonts.load('16px "Atkinson Hyperlegible"')).length > 0, (await document.fonts.load('600 16px "Fredoka"')).length > 0]);
+  const fonts = await page.evaluate(async () => [(await document.fonts.load('16px "Atkinson Hyperlegible Next"')).length > 0, (await document.fonts.load('700 16px "Atkinson Hyperlegible Next"')).length > 0]);
   expect(fonts).toEqual([true, true]);
   expect(w.failed).toEqual([]);
   expect(w.errors).toEqual([]);
@@ -95,6 +101,7 @@ test('3. works offline after the first visit, with bundled fonts', async ({ page
 test('4. a brand-new device starts at v3 with no errors', async ({ page }) => {
   const w = watch(page);
   await page.goto('/');
+  await students(page);
   await expect(page.locator('#app')).not.toBeEmpty();
   const s = await run(page, snapshot);
   expect(s.version).toBe(3);
@@ -106,9 +113,11 @@ test('5. reloading again creates no duplicates and keeps the first note', async 
   await openBlank(page);
   await run(page, seedV2);
   await page.goto('/');
+  await students(page);
   await expect(page.getByText('Demo Student A')).toBeVisible();
   const first = await run(page, snapshot);
   await page.reload(); await page.reload();
+  await students(page);
   await expect(page.getByText('Demo Student A')).toBeVisible();
   const again = await run(page, snapshot);
   expect(again).toEqual(first);
@@ -117,6 +126,7 @@ test('5. reloading again creates no duplicates and keeps the first note', async 
 test('6. no outside requests at all (no Google Fonts, nothing leaves the device)', async ({ page }) => {
   const w = watch(page);
   await page.goto('/');
+  await students(page);
   await page.waitForLoadState('networkidle');
   expect(w.external).toEqual([]);
 });
