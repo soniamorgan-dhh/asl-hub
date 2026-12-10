@@ -5,7 +5,7 @@ import { SANDBOX } from './db.js';
 import { PICTURES, bestMatches, pictureBlob } from './pictures.js';
 import { makeZip, readZip } from './zip.js';
 import { seedTour, startTour } from './tour.js';
-import { POS, TYPES, MODES, WHO, words as lsWords, guessPOS, guessType, parseLog, analyze, compareText, hasXXX } from './langsample.js';
+import { MODES, CONTENT, STRUCTURES, INFORMAL, guessBox, analyze, compareText, hasXXX, rowWordCount, chronAge, upgradeSample } from './langsample.js';
 const TOUR = /[?&]tour=1/.test(location.search);
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -193,7 +193,7 @@ async function activateProfile(id) {
   S.profileId = id;
   const [w, p, l, ph, at] = await Promise.all([getAll('words'), getAll('projects'), getAll('slt'), getAll('phrases'), getAll('attempts')]);
   const mine = (r) => r.profileId === id;
-  S.words = w.filter(mine); S.projects = p.filter(mine); S.slt = l.filter((r) => mine(r) && r.type !== 'sample'); S.samples = l.filter((r) => mine(r) && r.type === 'sample'); S.phrases = ph.filter(mine); S.attempts = at.filter(mine);
+  S.words = w.filter(mine); S.projects = p.filter(mine); S.slt = l.filter((r) => mine(r) && r.type !== 'sample'); S.samples = l.filter((r) => mine(r) && r.type === 'sample').map(upgradeSample); S.phrases = ph.filter(mine); S.attempts = at.filter(mine);
   const g = { pinHash: S.settings.pinHash, adultName: S.settings.adultName, lastBackup: S.settings.lastBackup, lastBackupBytes: S.settings.lastBackupBytes };
   S.settings = Object.assign({}, DEFAULTS, g, pr.prefs || {}, { studentName: pr.name });
   S.route = { name: 'home' };
@@ -664,16 +664,15 @@ function viewSltNew() {
   </div>`;
 }
 
-/* ----- Language samples (RDSPD Language Sample Analysis Log/Tracker) -----
+/* ----- Language samples, laid out like the RDSPD Picture-Elicited Language Analysis Tracker -----
  * Saved in the 'slt' store with type: 'sample', so backups and restores carry them with no database change.
- * Typed live, typed up from a video, or copied in from a log someone kept. The app makes a first guess at
- * sorting words and sentence types; the teacher's changes are saved with the sample and always win.
+ * Each row is typed (dictation works too). The app counts words and fills in the Content table; the teacher
+ * can move any word. The teacher ticks the Sentence Structures and Informal Observations, as on paper.
  */
 const LS_KINDS = { spontaneous: 'Spontaneous', elicited: 'Picture-elicited' };
-const LS_SITUATIONS = ['Partner work', 'Free time', 'Class discussion', 'Lunch', 'Recess', 'Play', 'Wordless book', 'Other'];
 const LS_PARTNERS = ['A peer', 'Teacher', 'Another teacher', 'Aide / para', 'Interpreter', 'Family member', 'Other'];
-const lsCur = () => S.samples.find((x) => x.id === S.route.id);
-const lsModeShort = { S: 'S', SV: 'SV', V: 'V' };
+const lsCur = () => { const x = S.samples.find((y) => y.id === S.route.id); if (x && !x.rows) Object.assign(x, upgradeSample(x)); return x; };
+const lsBlankRow = () => ({ ctx: '', text: '', mode: 'S', comment: '' });
 let lsSaveT = null;
 function lsSave(x, soon = false) {
   x.updatedAt = now();
@@ -682,11 +681,12 @@ function lsSave(x, soon = false) {
   if (soon) lsSaveT = setTimeout(run, 400); else run();
 }
 function lsNew(kind) {
-  const x = { id: uid(), type: 'sample', profileId: S.profileId, kind, at: now(), createdAt: now(), updatedAt: now(),
-    situation: '', partner: kind === 'spontaneous' ? 'A peer' : 'Teacher', setting: '', materials: '', minutes: kind === 'spontaneous' ? 15 : '', takenBy: S.settings.adultName || '',
-    lines: [], overrides: {}, svAgreement: '', tenseNote: '', plaafp: '', notes: '', mediaId: null, posterId: null, mediaKind: null,
-    addWho: 'C', addMode: 'S', addPic: kind === 'elicited' ? 1 : null };
-  return x;
+  const last = S.samples.slice().sort((a, b) => b.at.localeCompare(a.at))[0];
+  return { id: uid(), type: 'sample', profileId: S.profileId, kind, at: now(), createdAt: now(), updatedAt: now(),
+    birthdate: last ? last.birthdate || '' : '', teacher: S.settings.adultName || (last ? last.teacher : '') || '',
+    situation: '', timeOfDay: '', setting: '', materials: kind === 'elicited' ? '15 action pictures' : '', length: '', partner: kind === 'spontaneous' ? 'A peer' : 'Teacher',
+    rows: Array.from({ length: kind === 'elicited' ? 15 : 5 }, lsBlankRow), overrides: {}, checks: {}, examples: {}, informal: {}, rising: '',
+    contentOther: '', informalOther: '', plaafp: '', mediaId: null, mediaKind: null };
 }
 function viewSamples() {
   const pr = me();
@@ -694,113 +694,124 @@ function viewSamples() {
   if (!pr) return head + `<div class="panel stack"><h2>Pick a student</h2><p class="muted">Language samples belong to one student.</p>
     <div class="chips">${S.profiles.map((p) => `<button class="chip" data-act="ls-student" data-id="${p.id}">${avatar(p, 28)} ${esc(p.name)}</button>`).join('')}</div></div>`;
   const list = S.samples.slice().sort((a, b) => b.at.localeCompare(a.at));
-  const row = (x) => { const a = analyze(x); return `<button class="lsrow" data-act="ls-open" data-id="${x.id}">
+  const row = (x) => { if (!x.rows) Object.assign(x, upgradeSample(x)); const a = analyze(x); return `<button class="lsrow" data-act="ls-open" data-id="${x.id}">
       <span class="lskind k-${x.kind}">${LS_KINDS[x.kind]}</span><span class="lsdate">${fmtDate(x.at)}</span>
       <span class="muted">${a.utterances} utterances · ${a.avgLength} words on average${x.situation ? ' · ' + esc(x.situation) : ''}</span>${icon('chevron', 18)}</button>`; };
   return head + `<p class="muted" style="margin:0 0 14px">${esc(pr.name)} · Take a baseline at the start of the year and again a month before the annual ARD.</p>
-    <div class="row" style="flex-wrap:wrap"><button class="btn primary big" data-act="ls-new" data-k="spontaneous">${icon('plus')} Spontaneous sample</button>
-      <button class="btn blue big" data-act="ls-new" data-k="elicited">${icon('plus')} Picture-elicited sample</button></div>
+    <div class="row" style="flex-wrap:wrap"><button class="btn blue big" data-act="ls-new" data-k="elicited">${icon('plus')} Picture-elicited sample</button>
+      <button class="btn primary big" data-act="ls-new" data-k="spontaneous">${icon('plus')} Spontaneous sample</button></div>
     <div class="stack" style="margin-top:18px">${list.length ? list.map(row).join('') : '<p class="muted">No samples yet.</p>'}</div>`;
 }
-function lsLineHTML(l, i, x) {
-  const ov = x.overrides || {};
-  const n = l.who === 'C' ? lsWords(l.text).length : 0;
-  const ty = l.who === 'C' ? (l.type || guessType(l.text, ov)) : '';
-  const opt = (arr, v) => arr.map(([k, lab]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${lab}</option>`).join('');
-  return `<div class="lsline who-${l.who}" data-i="${i}">
-    ${l.who === 'N' ? `<span class="lswho N" title="Note">·</span>` : `<button class="lswho ${l.who}" data-act="ls-who" data-i="${i}" aria-label="Who: ${WHO.find((w) => w[0] === l.who)[1]}. Tap to change.">${l.who}</button>`}
-    ${x.kind === 'elicited' ? `<select class="sel lspic" data-ls-line="pic" data-i="${i}" aria-label="Picture">${[...Array(15)].map((_, k) => `<option value="${k + 1}" ${+l.pic === k + 1 ? 'selected' : ''}>Pic ${k + 1}</option>`).join('')}</select>` : ''}
-    <input class="txt lstext" data-ls-line="text" data-i="${i}" value="${esc(l.text)}" aria-label="What was said">
-    ${l.who === 'C' ? `<select class="sel lsmode" data-ls-line="mode" data-i="${i}" aria-label="How it was said">${opt(MODES.map(([k]) => [k, lsModeShort[k]]), l.mode)}</select>
-      <select class="sel lstype ${l.type ? 'set' : ''}" data-ls-line="type" data-i="${i}" aria-label="Sentence type">${opt(TYPES, ty)}</select>
-      <span class="lsn ${hasXXX(l.text) ? 'xxx' : ''}" title="${hasXXX(l.text) ? 'Has XXX: not counted as fully intelligible' : 'Words'}">${n}</span>` : '<span></span><span></span><span></span>'}
-    <button class="iconbtn sm" data-act="ls-line-del" data-i="${i}" aria-label="Delete this line">${icon('x', 18)}</button></div>`;
+const lsModeSel = (i, v) => `<select class="sel lsmode" data-ls-row="mode" data-i="${i}" aria-label="How it was said">${MODES.map(([k, lab]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${k} · ${lab}</option>`).join('')}</select>`;
+function lsCountHTML(r) { const n = rowWordCount(r.text); return r.text && r.text.trim() ? `${n}${hasXXX(r.text) ? '<small class="xxx" title="Has XXX">XXX</small>' : ''}` : ''; }
+function lsRowHTML(r, i, x) {
+  const el = x.kind === 'elicited';
+  return `<tr data-i="${i}">
+    <td class="ctx"><b>${el ? `Picture #${i + 1}` : `#${i + 1}`}</b><input class="txt" data-ls-row="ctx" data-i="${i}" value="${esc(r.ctx)}" placeholder="${el ? 'What the picture shows' : 'What was happening'}" aria-label="Context ${i + 1}"></td>
+    <td class="dlg"><textarea class="txt" rows="2" data-ls-row="text" data-i="${i}" placeholder="Type or dictate what the child signed or said" aria-label="Dialogue ${i + 1}">${esc(r.text)}</textarea>${lsModeSel(i, r.mode)}</td>
+    <td class="wc" id="lsn-${i}">${lsCountHTML(r)}</td>
+    <td class="cmt"><textarea class="txt" rows="2" data-ls-row="comment" data-i="${i}" aria-label="Comments ${i + 1}">${esc(r.comment)}</textarea>${!el ? `<button class="iconbtn sm" data-act="ls-row-del" data-i="${i}" aria-label="Delete row ${i + 1}">${icon('x', 18)}</button>` : ''}</td></tr>`;
 }
-function lsTrackerHTML(x, a, forPrint = false) {
-  const types = TYPES.map(([k, lab]) => `<tr><th>${lab}${k === 'fragment' ? 's' : ''}</th><td>${a.types[k] || 0}</td></tr>`).join('');
-  const t = a.tenses;
-  const tenseAuto = [t.past && `past ${t.past}`, t.present && `present ${t.present}`, t.progressive && `-ing ${t.progressive}`, t.future && `future ${t.future}`].filter(Boolean).join(', ') || 'none yet';
-  const posRows = POS.map(([k, lab]) => `<tr><th>${lab}</th><td>${a.counts[k]}</td><td class="lswords">${a.wordsBy[k].map(([w, c]) => forPrint ? `${esc(w)}${c > 1 ? ` (${c})` : ''}` : `<button class="wchip" data-act="ls-word" data-w="${esc(w)}" aria-label="${esc(w)}, in ${lab}. Tap to move.">${esc(w)}${c > 1 ? `<small>×${c}</small>` : ''}</button>`).join(forPrint ? ', ' : '')}</td></tr>`).join('');
-  return `<div class="lstracker">
-    <table class="lst"><tbody>${types}
-      <tr><th>Average sentence length</th><td>${a.avgLength}</td></tr>
-      ${x.kind === 'elicited' ? `<tr><th>Words per picture</th><td>${a.perPicture} <small class="muted">(${a.pictures} pictures)</small></td></tr>` : ''}
-      <tr><th>Verb tenses</th><td>${forPrint ? esc(x.tenseNote || tenseAuto) : `<small class="muted">Counted: ${tenseAuto}</small><textarea class="txt" rows="2" data-ls="tenseNote" placeholder="Notes on verb tenses">${esc(x.tenseNote)}</textarea>`}</td></tr>
-      <tr><th>Subject–verb agreement</th><td>${forPrint ? esc(x.svAgreement) : `<textarea class="txt" rows="2" data-ls="svAgreement" placeholder="For example: often leaves out is/are">${esc(x.svAgreement)}</textarea>`}</td></tr>
-    </tbody></table>
-    <table class="lst pos"><tbody>${posRows}</tbody></table></div>`;
+function lsTotalsHTML(a) {
+  return `<div class="lstotals">
+    <div><span>Total # of fully intelligible utterances</span><b>${a.intelligible}</b></div>
+    <div><span>Average # of words in an utterance/sentence</span><b>${a.avgLength}</b></div>
+    <div><span>Total # of words voiced</span><b>${a.modes.V}</b></div>
+    <div><span>Total # of words signed &amp; voiced</span><b>${a.modes.SV}</b></div>
+    <div><span>Total # of words signed only</span><b>${a.modes.S}</b></div>
+    <div><span>All utterances (with XXX)</span><b>${a.utterances}</b></div></div>`;
+}
+function lsContentHTML(a, forPrint = false) {
+  const chip = (w, c, lab) => forPrint ? `${esc(w)}${c > 1 ? ` (${c})` : ''}` : `<button class="wchip" data-act="ls-word" data-w="${esc(w)}" aria-label="${esc(w)}, in ${esc(lab)}. Tap to move.">${esc(w)}${c > 1 ? `<small>×${c}</small>` : ''}</button>`;
+  return `<div class="lscontent">${CONTENT.map((row) => `<div class="lscrow r-${row.k}"><div class="lscname">${row.label}<small>${a.rowCounts[row.k]}</small></div>
+    <div class="lscboxes n${row.boxes.length}">${row.boxes.map(([b, lab]) => { const key = `${row.k}.${b}`; const ws = a.boxes[key]; return `<div class="lscbox"><span class="lscl">${esc(lab)}</span><div class="lswords">${ws.map(([w, c]) => chip(w, c, `${row.label}: ${lab}`)).join(forPrint ? ', ' : '')}</div></div>`; }).join('')}</div></div>`).join('')}</div>`;
+}
+function lsChecksHTML(x, forPrint = false) {
+  const box = (key, on, label) => forPrint ? `<li>${on ? '☑' : '☐'} ${esc(label)}</li>` : `<label class="lscheck"><input type="checkbox" data-ls-check="${key}" ${on ? 'checked' : ''}> <span>${esc(label)}</span></label>`;
+  const groups = STRUCTURES.map((g) => `<div class="lsgroup"><h3>${g.label}</h3>
+    <div class="lsgcols"><div class="${forPrint ? '' : 'stack'}">${forPrint ? '<ul class="plain">' : ''}${g.items.map((it, i) => box(`${g.k}.${i}`, x.checks[`${g.k}.${i}`], it)).join('')}${forPrint ? '</ul>' : ''}
+    ${g.k === 'quest' ? (forPrint ? `<p>Used rising intonation? ${x.rising === 'yes' ? 'Yes' : x.rising === 'no' ? 'No' : '—'}</p>` : `<div class="row lsrising"><span>Used rising intonation?</span>${['yes', 'no'].map((v) => `<button class="chip ${x.rising === v ? 'on' : ''}" data-act="ls-rising" data-v="${v}" aria-pressed="${x.rising === v}">${v === 'yes' ? 'Yes' : 'No'}</button>`).join('')}</div>`) : ''}</div>
+    ${forPrint ? (x.examples[g.k] ? `<p><b>Examples:</b> ${esc(x.examples[g.k])}</p>` : '') : `<label class="stack"><span class="lbl">Examples</span><textarea class="txt" rows="4" data-ls-ex="${g.k}" placeholder="Copy lines from the dialogue">${esc(x.examples[g.k] || '')}</textarea></label>`}</div></div>`).join('');
+  const informal = `<div class="lsgroup"><h3>Informal Observations</h3><div class="${forPrint ? '' : 'lsinformal'}">${forPrint ? '<ul class="plain">' : ''}${INFORMAL.map((it, i) => box(`inf.${i}`, x.informal[i], it)).join('')}${forPrint ? '</ul>' : ''}</div>
+    ${forPrint ? (x.informalOther ? `<p><b>Other Observations:</b> ${esc(x.informalOther)}</p>` : '') : `<label class="stack"><span class="lbl">Other Observations</span><textarea class="txt" rows="3" data-ls="informalOther">${esc(x.informalOther || '')}</textarea></label>`}</div>`;
+  return groups + informal;
 }
 function viewSample() {
   const x = lsCur(); if (!x) return viewSamples();
-  const a = analyze(x);
-  const opts = (arr, v) => arr.map((o) => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('');
+  const a = analyze(x); const el = x.kind === 'elicited';
   const other = S.samples.filter((y) => y.kind !== x.kind).sort((p, q) => q.at.localeCompare(p.at))[0];
+  if (other && !other.rows) Object.assign(other, upgradeSample(other));
   const cmp = other ? compareText(x.kind === 'spontaneous' ? x : other, x.kind === 'spontaneous' ? other : x, fmtDate) : '';
-  const total = a.modes.S + a.modes.SV + a.modes.V || 1;
-  const pct = (n) => Math.round((n / total) * 100);
+  const fld = (k, lab, ph = '', type = 'text') => `<label class="lsfield"><span>${lab}</span><input ${type === 'date' ? 'type="date"' : ''} class="txt" data-ls="${k}" value="${esc(k === 'date' ? (x.at || '').slice(0, 10) : x[k] || '')}" placeholder="${esc(ph)}"></label>`;
   return `<div class="row"><button class="iconbtn" data-act="slt-samples" aria-label="Back to language samples">${icon('back')}</button>
-    <h1>${LS_KINDS[x.kind]} language sample</h1></div>
-  <p class="muted" style="margin:2px 0 16px">${esc(me() ? me().name : '')} · ${x.kind === 'spontaneous' ? 'Set up a natural activity. The teacher does not prompt.' : 'The student describes up to 15 action pictures. Use only 1–2 prompts per picture ("Is that all?", "What else do you see?").'}</p>
+    <h1>${el ? 'Elicited Language Sample <small class="muted">(Pictures)</small>' : 'Spontaneous Language Sample'}</h1></div>
+  <p class="muted" style="margin:2px 0 14px">${el ? 'The student describes each picture. Use only 1–2 prompts per picture ("Is that all?", "What else do you see?").' : 'Set up a natural activity. The teacher does not prompt.'} Dictation works in every box.</p>
 
-  <section class="panel stack"><h2><span class="num">1</span> Set up</h2>
-    <div class="lsgrid">
-      <label class="stack"><span class="lbl">Date</span><input type="date" class="txt" data-ls="date" value="${esc((x.at || '').slice(0, 10))}"></label>
-      <label class="stack"><span class="lbl">${x.kind === 'spontaneous' ? 'Situation' : 'Pictures or book used'}</span>${x.kind === 'spontaneous' ? `<select class="sel" data-ls="situation"><option value="">Choose…</option>${opts(LS_SITUATIONS, x.situation)}</select>` : `<input class="txt" data-ls="materials" value="${esc(x.materials)}" placeholder="For example: 15 action pictures">`}</label>
-      <label class="stack"><span class="lbl">With whom</span><select class="sel" data-ls="partner">${opts(LS_PARTNERS, x.partner)}</select></label>
-      <label class="stack"><span class="lbl">Where</span><input class="txt" data-ls="setting" value="${esc(x.setting)}" placeholder="For example: classroom"></label>
-      ${x.kind === 'spontaneous' ? `<label class="stack"><span class="lbl">Materials</span><input class="txt" data-ls="materials" value="${esc(x.materials)}" placeholder="For example: picture books"></label>` : ''}
-      <label class="stack"><span class="lbl">Minutes</span><input type="number" min="1" max="120" class="txt" data-ls="minutes" value="${esc(x.minutes)}"></label>
-      <label class="stack"><span class="lbl">Taken by</span><input class="txt" data-ls="takenBy" value="${esc(x.takenBy)}"></label>
+  <section class="panel lshead">
+    <div class="lshcols">
+      <div class="stack">
+        <div class="lsfield"><span>Child’s Name</span><b>${esc(me() ? me().name : '')}</b></div>
+        ${fld('date', 'Date of Evaluation', '', 'date')}
+        ${fld('birthdate', 'Birthdate', '', 'date')}
+        <div class="lsfield"><span>Chronological Age</span><b id="lsAge">${esc(chronAge(x.birthdate, x.at)) || '<span class="muted">Add the birthdate</span>'}</b></div>
+        ${fld('teacher', 'Teacher')}
+      </div>
+      <div class="stack">
+        ${fld('situation', 'Situation variables', el ? 'For example: one-to-one, quiet room' : 'For example: partner work, free time')}
+        ${fld('timeOfDay', 'Time of day', 'For example: morning')}
+        ${fld('setting', 'Setting', 'For example: classroom')}
+        ${fld('materials', 'Materials Used')}
+        ${fld('length', 'Length of Interaction', 'For example: 15 minutes')}
+        ${!el ? `<label class="lsfield"><span>With whom</span><select class="sel" data-ls="partner">${LS_PARTNERS.map((o) => `<option ${o === x.partner ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>` : ''}
+      </div>
+      <div class="lskey"><b>Key</b><span>C = Child · E = Examiner · P = Peer</span><span>S = Signed · G = Gestured</span><span>V = Voiced · SV = Signed &amp; Voiced</span><span>XXX = unintelligible</span><small class="muted">Gestures and notes go in (brackets). G counts with signed only.</small></div>
     </div>
   </section>
 
-  <section class="panel stack"><h2><span class="num">2</span> What was said</h2>
-    <p class="muted" style="margin:0">C = child, E = adult, P = peer. How it was said: <b>S</b> signed only (include gestures), <b>SV</b> signed &amp; voiced, <b>V</b> voiced.
-      Write gestures and notes in (brackets). Type <b>XXX</b> for a part you could not understand.</p>
+  <section class="panel stack">
     <div class="lsvideo">${x.mediaId ? `<video controls playsinline preload="metadata" data-media="${x.mediaId}"></video><button class="btn ghost" data-act="ls-video-clear">Remove video</button>` :
-      `<button class="btn" data-act="ls-video">${icon('video')} Add a video to type from</button><small class="muted">Record with the camera or choose one you already have. Play it here while you type.</small>`}</div>
-    <div class="lslines">${x.lines.length ? x.lines.map((l, i) => lsLineHTML(l, i, x)).join('') : '<p class="muted">No lines yet.</p>'}</div>
-    <div class="lsadd">
-      <div class="segs sm" role="group" aria-label="Who">${WHO.map(([k, lab]) => `<button class="seg ${x.addWho === k ? 'on' : ''}" data-act="ls-addwho" data-v="${k}" aria-pressed="${x.addWho === k}">${k} <small>${lab}</small></button>`).join('')}</div>
-      <div class="segs sm" role="group" aria-label="How it was said">${MODES.map(([k]) => `<button class="seg ${x.addMode === k ? 'on' : ''}" data-act="ls-addmode" data-v="${k}" aria-pressed="${x.addMode === k}">${k}</button>`).join('')}</div>
-      ${x.kind === 'elicited' ? `<select class="sel" id="lsAddPic" aria-label="Picture">${[...Array(15)].map((_, k) => `<option value="${k + 1}" ${+x.addPic === k + 1 ? 'selected' : ''}>Picture ${k + 1}</option>`).join('')}</select>` : ''}
-      <input id="lsAddText" class="txt" placeholder="Type what was signed or said, then Enter" autocomplete="off" autocapitalize="sentences">
-      <button class="btn primary" data-act="ls-add">${icon('plus')} Add</button>
-    </div>
-    <details class="lspaste"><summary>Copy in a log someone already kept</summary>
-      <p class="muted">One line for each utterance. You can start a line with C:, E: or P:, a number for the picture (like "3."), and add [S], [SV] or [V]. Lines in (brackets) become notes.</p>
-      <textarea id="lsPaste" class="txt" rows="6" placeholder="1. C: mom dad going to wash dirty [SV]&#10;(peer asks a question)&#10;P: now my turn"></textarea>
-      <button class="btn" data-act="ls-paste">${icon('plus')} Add these lines</button></details>
+      `<button class="btn" data-act="ls-video">${icon('video')} Add a video to type from</button><small class="muted">Optional. Record or choose a video, then play it here while you type.</small>`}</div>
+    <div class="lsformwrap"><table class="lsform"><thead><tr><th>Context</th><th>Dialogue</th><th># of words</th><th>Comments</th></tr></thead>
+      <tbody>${x.rows.map((r, i) => lsRowHTML(r, i, x)).join('')}</tbody></table></div>
+    ${!el ? `<button class="btn" data-act="ls-row-add">${icon('plus')} Add a row</button>` : ''}
+    <div id="lsTotals">${lsTotalsHTML(a)}</div>
   </section>
 
-  <section class="panel stack"><h2><span class="num">3</span> Language Sample Analysis Log / Tracker</h2>
-    <p class="muted" style="margin:0">The app sorted the child's words for you. Tap a word to move it to another box. Change a sentence type in the list above.</p>
-    <div class="lsstats">
-      <div><span>Utterances</span><b>${a.utterances}</b></div><div><span>Fully intelligible</span><b>${a.intelligible}</b></div>
-      <div><span>Total words</span><b>${a.totalWords}</b></div><div><span>Average length</span><b>${a.avgLength}</b></div></div>
-    <div class="lsmodes" aria-label="How words were said"><div class="bar">${MODES.map(([k]) => a.modes[k] ? `<span class="m-${k}" style="width:${pct(a.modes[k])}%"></span>` : '').join('')}</div>
-      <small>${MODES.map(([k, lab]) => `${lab}: ${a.modes[k]} words (${pct(a.modes[k])}%)`).join(' · ')}</small></div>
-    ${lsTrackerHTML(x, a)}
-    ${a.ranked.length ? `<p class="muted" style="margin:0"><b>Ranked:</b> ${a.ranked.map((r) => `${r.label} ${r.n}`).join(' · ')}</p>` : ''}
+  <section class="panel stack"><h2>Content</h2>
+    <p class="muted" style="margin:0">The app sorted the child's words into the form's boxes. Tap a word to move it.</p>
+    <div id="lsContent">${lsContentHTML(a)}</div>
+    <label class="stack"><span class="lbl">Other Observations</span><textarea class="txt" rows="3" data-ls="contentOther">${esc(x.contentOther || '')}</textarea></label>
   </section>
 
-  <section class="panel stack"><h2><span class="num">4</span> Data for PLAAFP</h2>
-    ${cmp ? `<div class="lscompare"><b>Comparing language samples</b> <small class="muted">(with the ${LS_KINDS[other.kind].toLowerCase()} sample from ${fmtDate(other.at)})</small><p>${esc(cmp)}</p><button class="btn ghost" data-act="ls-usecmp">${icon('plus')} Add this to my notes below</button></div>` : `<p class="muted" style="margin:0">Take a ${x.kind === 'spontaneous' ? 'picture-elicited' : 'spontaneous'} sample too, and the app will draft the "Comparing language samples" paragraph for you.</p>`}
-    <label class="stack"><span class="lbl">Notes for the PLAAFP</span><textarea class="txt" rows="5" data-ls="plaafp" placeholder="For example: The student used N+V and N+V+Obj consistently; however, the student frequently used adjectives following a noun rather than before the noun.">${esc(x.plaafp)}</textarea></label>
+  <section class="panel stack"><h2>Sentence Structures Observed</h2>${lsChecksHTML(x)}</section>
+
+  <section class="panel stack"><h2>Data for PLAAFP</h2>
+    ${cmp ? `<div class="lscompare"><b>Comparing language samples</b> <small class="muted">(with the ${LS_KINDS[other.kind].toLowerCase()} sample from ${fmtDate(other.at)})</small><p>${esc(cmp)}</p><button class="btn ghost" data-act="ls-usecmp">${icon('plus')} Add this to my notes below</button></div>` : ''}
+    <label class="stack"><span class="lbl">Notes for the PLAAFP</span><textarea class="txt" rows="5" data-ls="plaafp" placeholder="For example: The student used N+V and N+V+Obj consistently; however, the student frequently used adjectives following a noun rather than before the noun.">${esc(x.plaafp || '')}</textarea></label>
   </section>
   <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:6px">
     <button class="btn danger" data-act="ls-del">${icon('trash')} Delete this sample</button>
-    <span class="row"><button class="btn" data-act="ls-print">${icon('print')} Print the tracker</button><button class="btn primary big" data-act="slt-samples">${icon('check')} Done</button></span></div>`;
+    <span class="row"><button class="btn" data-act="ls-print">${icon('print')} Print</button><button class="btn primary big" data-act="slt-samples">${icon('check')} Done</button></span></div>`;
+}
+function lsRefresh() {
+  const x = lsCur(); if (!x) return;
+  const a = analyze(x);
+  const t = $('#lsTotals'); if (t) t.innerHTML = lsTotalsHTML(a);
+  const c = $('#lsContent'); if (c) c.innerHTML = lsContentHTML(a);
 }
 function lsPrintHTML(x) {
-  const a = analyze(x);
-  const lines = x.lines.map((l) => `<li><b>${l.who}</b>${x.kind === 'elicited' && l.pic ? ` <small>Pic ${l.pic}</small>` : ''} ${esc(l.text)}${l.who === 'C' ? ` <small>[${l.mode}]</small>` : ''}</li>`).join('');
-  return `<h1>${LS_KINDS[x.kind]} Language Sample</h1>
-    <p><b>${esc(me() ? me().name : '')}</b> · ${fmtDate(x.at)} · ${esc([x.situation, x.partner && 'with ' + x.partner.toLowerCase(), x.setting, x.materials, x.minutes && x.minutes + ' min', x.takenBy && 'taken by ' + x.takenBy].filter(Boolean).join(' · '))}</p>
-    <p>Utterances: <b>${a.utterances}</b> · Fully intelligible: <b>${a.intelligible}</b> · Total words: <b>${a.totalWords}</b> · Signed only: <b>${a.modes.S}</b> · Signed &amp; voiced: <b>${a.modes.SV}</b> · Voiced: <b>${a.modes.V}</b></p>
-    <h2>Language Sample Analysis Log/Tracker</h2>${lsTrackerHTML(x, a, true)}
-    ${x.plaafp ? `<h2>Data for PLAAFP</h2><p>${esc(x.plaafp).replace(/\n/g, '<br>')}</p>` : ''}
-    <h2>Dialogue</h2><ol class="lsprintlines">${lines}</ol>`;
+  const a = analyze(x); const el = x.kind === 'elicited';
+  const rows = x.rows.map((r, i) => `<tr><td><b>${el ? `Picture #${i + 1}` : `#${i + 1}`}</b>${r.ctx ? `<br>${esc(r.ctx)}` : ''}</td><td>${esc(r.text)}${r.text ? ` <small>[${r.mode}]</small>` : ''}</td><td>${r.text ? rowWordCount(r.text) : ''}</td><td>${esc(r.comment)}</td></tr>`).join('');
+  const hd = (l, v) => `<div><span>${l}:</span> <b>${esc(v || '')}</b></div>`;
+  return `<h1>${el ? 'Elicited Language Sample (Pictures)' : 'Spontaneous Language Sample'}</h1>
+    <div class="lsphead"><div>${hd('Child’s Name', me() ? me().name : '')}${hd('Date of Evaluation', fmtDate(x.at))}${hd('Birthdate', x.birthdate ? fmtDate(x.birthdate + 'T12:00:00') : '')}${hd('Chronological Age', chronAge(x.birthdate, x.at))}${hd('Teacher', x.teacher)}</div>
+      <div>${hd('Situation variables', x.situation)}${hd('Time of day', x.timeOfDay)}${hd('Setting', x.setting)}${hd('Materials Used', x.materials)}${hd('Length of Interaction', x.length)}</div></div>
+    <p><small>Key: C = Child, E = Examiner, P = Peer · S = Signed, G = Gestured, V = Voiced, SV = Signed &amp; Voiced · XXX = unintelligible</small></p>
+    <table class="lsform print"><thead><tr><th>Context</th><th>Dialogue</th><th># of words</th><th>Comments</th></tr></thead><tbody>${rows}</tbody></table>
+    ${lsTotalsHTML(a)}
+    <h2>Content</h2>${lsContentHTML(a, true)}${x.contentOther ? `<p><b>Other Observations:</b> ${esc(x.contentOther)}</p>` : ''}
+    <h2>Sentence Structures Observed</h2>${lsChecksHTML(x, true)}
+    ${x.plaafp ? `<h2>Data for PLAAFP</h2><p>${esc(x.plaafp).replace(/\n/g, '<br>')}</p>` : ''}`;
 }
 async function lsPickVideo() {
   return new Promise((res) => {
@@ -811,20 +822,15 @@ async function lsPickVideo() {
 }
 function lsMoveWord(w) {
   const x = lsCur(); if (!x) return;
-  const cur = guessPOS(w, x.overrides);
-  const el = openLayer(`<div class="sheet" role="dialog" aria-labelledby="lsmT"><h2 id="lsmT">Move “${esc(w)}”</h2><p class="muted" style="margin:0">Every “${esc(w)}” in this sample moves.</p>
-    <div class="lsmove">${POS.map(([k, lab]) => `<button class="btn ${k === cur ? 'primary' : ''}" data-m="${k}">${lab}</button>`).join('')}</div>
+  const cur = guessBox(w, x.overrides);
+  const el = openLayer(`<div class="sheet wide" role="dialog" aria-labelledby="lsmT"><h2 id="lsmT">Move “${esc(w)}”</h2><p class="muted" style="margin:0">Every “${esc(w)}” in this sample moves.</p>
+    <div class="lsmove">${CONTENT.map((row) => `<div><b>${row.label}</b><div class="chips">${row.boxes.map(([b, lab]) => `<button class="chip ${`${row.k}.${b}` === cur ? 'on' : ''}" data-m="${row.k}.${b}">${esc(lab)}</button>`).join('')}</div></div>`).join('')}</div>
     <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-m="no">Cancel</button></div></div>`);
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     if (b.dataset.m !== 'no') { x.overrides = Object.assign({}, x.overrides, { [w]: b.dataset.m }); lsSave(x); }
-    closeLayer(el); if (b.dataset.m !== 'no') render();
+    closeLayer(el); if (b.dataset.m !== 'no') lsRefresh();
   });
-}
-function lsAddLines(x, arr) {
-  for (const l of arr) x.lines.push({ who: l.who, mode: l.mode, text: l.text, pic: l.pic || null, type: null });
-  lsSave(x); render();
-  const t = $('#lsAddText'); if (t) t.focus();
 }
 
 /* ----- settings ----- */
@@ -2276,22 +2282,11 @@ document.addEventListener('click', async (e) => {
     case 'slt-reports': go({ name: 'slt' }); break;
     case 'slt-samples': go({ name: 'samples' }); break;
     case 'ls-student': await activateProfile(b.dataset.id); S.grown = true; go({ name: 'samples' }); break;
-    case 'ls-new': { const x = lsNew(b.dataset.k); S.samples.push(x); lsSave(x); go({ name: 'sample', id: x.id }); setTimeout(() => { const t = $('#lsAddText'); if (t) t.focus(); }, 50); break; }
+    case 'ls-new': { const x = lsNew(b.dataset.k); S.samples.push(x); lsSave(x); go({ name: 'sample', id: x.id }); break; }
     case 'ls-open': go({ name: 'sample', id: b.dataset.id }); break;
-    case 'ls-addwho': { const x = lsCur(); x.addWho = b.dataset.v; lsSave(x); render(); const t = $('#lsAddText'); if (t) t.focus(); break; }
-    case 'ls-addmode': { const x = lsCur(); x.addMode = b.dataset.v; lsSave(x); render(); const t = $('#lsAddText'); if (t) t.focus(); break; }
-    case 'ls-add': {
-      const x = lsCur(); const t = $('#lsAddText'); const v = t ? t.value.trim() : ''; if (!v) { if (t) t.focus(); return toast('Type what was said first.'); }
-      const pic = x.kind === 'elicited' ? +($('#lsAddPic') || {}).value || 1 : null; if (pic) x.addPic = pic;
-      lsAddLines(x, [{ who: x.addWho || 'C', mode: x.addMode || 'S', text: v, pic }]); break;
-    }
-    case 'ls-paste': {
-      const x = lsCur(); const t = $('#lsPaste'); const arr = parseLog(t ? t.value : '', { who: x.addWho || 'C', mode: x.addMode || 'S', pic: x.kind === 'elicited' ? x.addPic || 1 : null });
-      if (!arr.length) return toast('Paste or type the log first.');
-      lsAddLines(x, arr); toast(`Added ${arr.length} line${arr.length === 1 ? '' : 's'}.`); break;
-    }
-    case 'ls-who': { const x = lsCur(); const l = x.lines[+b.dataset.i]; const order = ['C', 'E', 'P']; l.who = order[(order.indexOf(l.who) + 1) % 3]; lsSave(x); render(); break; }
-    case 'ls-line-del': { const x = lsCur(); x.lines.splice(+b.dataset.i, 1); lsSave(x); render(); break; }
+    case 'ls-row-add': { const x = lsCur(); x.rows.push(lsBlankRow()); lsSave(x); render(); const t = $(`[data-ls-row="text"][data-i="${x.rows.length - 1}"]`); if (t) t.focus(); break; }
+    case 'ls-row-del': { const x = lsCur(); const i = +b.dataset.i; const r = x.rows[i]; if ((r.text || r.comment || r.ctx) && !(await confirmBox('Delete this row?', '', 'Delete', true))) return; x.rows.splice(i, 1); lsSave(x); render(); break; }
+    case 'ls-rising': { const x = lsCur(); x.rising = x.rising === b.dataset.v ? '' : b.dataset.v; lsSave(x); $$('[data-act="ls-rising"]').forEach((c) => { const on = c.dataset.v === x.rising; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }); break; }
     case 'ls-word': lsMoveWord(b.dataset.w); break;
     case 'ls-video': {
       const x = lsCur(); const f = await lsPickVideo(); if (!f) return;
@@ -2299,7 +2294,7 @@ document.addEventListener('click', async (e) => {
       catch (err) { toast('Could not save the video. ' + saveWhy(err)); }
       break;
     }
-    case 'ls-video-clear': { const x = lsCur(); if (!(await confirmBox('Remove this video?', 'The lines you typed stay.', 'Remove', true))) return; const id = x.mediaId; x.mediaId = null; x.mediaKind = null; lsSave(x); await delOne('media', id).catch(() => {}); render(); break; }
+    case 'ls-video-clear': { const x = lsCur(); if (!(await confirmBox('Remove this video?', 'What you typed stays.', 'Remove', true))) return; const id = x.mediaId; x.mediaId = null; x.mediaKind = null; lsSave(x); await delOne('media', id).catch(() => {}); render(); break; }
     case 'ls-usecmp': { const x = lsCur(); const other = S.samples.filter((y) => y.kind !== x.kind).sort((p, q) => q.at.localeCompare(p.at))[0]; if (!other) return;
       const t = compareText(x.kind === 'spontaneous' ? x : other, x.kind === 'spontaneous' ? other : x, fmtDate); x.plaafp = (x.plaafp ? x.plaafp.trim() + '\n\n' : '') + t; lsSave(x); render(); break; }
     case 'ls-print': {
@@ -2477,8 +2472,12 @@ document.addEventListener('input', (e) => {
     S.ql.other = t.value; if (t.value.trim()) { S.ql.wordId = null; $$('[data-act="ql-word"]').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); }
     const sb = $('#qlSave'); if (sb) sb.disabled = !(S.ql.wordId || S.ql.other.trim());
   }
-  else if (t.dataset && t.dataset.ls && lsCur()) { const x = lsCur(); const k = t.dataset.ls; if (k === 'date') { if (t.value) x.at = new Date(t.value + 'T12:00:00').toISOString(); } else x[k] = t.value; lsSave(x, true); }
-  else if (t.dataset && t.dataset.lsLine === 'text' && lsCur()) { const x = lsCur(); const l = x.lines[+t.dataset.i]; if (l) { l.text = t.value; lsSave(x, true); } }
+  else if (t.dataset && t.dataset.ls && lsCur()) { const x = lsCur(); const k = t.dataset.ls; if (k === 'date') { if (t.value) x.at = new Date(t.value + 'T12:00:00').toISOString(); } else x[k] = t.value; lsSave(x, true); if (k === 'date' || k === 'birthdate') { const ag = $('#lsAge'); if (ag) ag.innerHTML = esc(chronAge(x.birthdate, x.at)) || '<span class="muted">Add the birthdate</span>'; } }
+  else if (t.dataset && t.dataset.lsRow && lsCur()) {
+    const x = lsCur(); const i = +t.dataset.i; const r = x.rows[i]; if (!r) return; r[t.dataset.lsRow] = t.value; lsSave(x, true);
+    if (t.dataset.lsRow === 'text') { const n = $('#lsn-' + i); if (n) n.innerHTML = lsCountHTML(r); clearTimeout(S.lsRefT); S.lsRefT = setTimeout(lsRefresh, 300); }
+  }
+  else if (t.dataset && t.dataset.lsEx && lsCur()) { const x = lsCur(); x.examples = Object.assign({}, x.examples, { [t.dataset.lsEx]: t.value }); lsSave(x, true); }
   else if (S.sltDraft && t.id === 'sltNote') S.sltDraft.note = t.value;
   else if (S.sltDraft && t.id === 'sltBy') S.sltDraft.loggedBy = t.value;
   else if (S.sltDraft && t.id === 'sltAt') S.sltDraft.at = t.value;
@@ -2487,12 +2486,13 @@ document.addEventListener('change', async (e) => {
   const t = e.target;
   if (t.id === 'catSel' && S.draft) S.draft.category = t.value;
   else if (t.dataset && t.dataset.ls && lsCur()) { const x = lsCur(); const k = t.dataset.ls; if (k === 'date') { if (t.value) x.at = new Date(t.value + 'T12:00:00').toISOString(); } else x[k] = t.value; lsSave(x); }
-  else if (t.dataset && t.dataset.lsLine && lsCur()) {
-    const x = lsCur(); const l = x.lines[+t.dataset.i]; if (!l) return; const k = t.dataset.lsLine;
-    if (k === 'pic') l.pic = +t.value; else if (k === 'mode') l.mode = t.value; else if (k === 'type') l.type = t.value; else if (k === 'text') l.text = t.value;
-    lsSave(x); if (k !== 'pic') render();
+  else if (t.dataset && (t.dataset.lsRow || t.dataset.lsEx) && lsCur()) lsSave(lsCur());
+  else if (t.dataset && t.dataset.lsRow === 'mode' && lsCur()) { const x = lsCur(); const r = x.rows[+t.dataset.i]; if (r) { r.mode = t.value; lsSave(x); lsRefresh(); } }
+  else if (t.dataset && t.dataset.lsCheck && lsCur()) {
+    const x = lsCur(); const k = t.dataset.lsCheck;
+    if (k.startsWith('inf.')) x.informal = Object.assign({}, x.informal, { [k.slice(4)]: t.checked }); else x.checks = Object.assign({}, x.checks, { [k]: t.checked });
+    lsSave(x);
   }
-  else if (t.id === 'lsAddPic' && lsCur()) { const x = lsCur(); x.addPic = +t.value; lsSave(x, true); }
   else if (t.dataset && t.dataset.set) {
     const k = t.dataset.set;
     S.settings[k] = t.type === 'checkbox' ? t.checked : NUMERIC.has(k) ? +t.value : t.value;
@@ -2505,7 +2505,6 @@ document.addEventListener('change', async (e) => {
   else if (t.id === 'mergeFile' && t.files && t.files[0]) { await restoreBackup(t.files[0], { merge: true }); t.value = ''; }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && e.target && e.target.id === 'lsAddText') { e.preventDefault(); const b = $('[data-act="ls-add"]'); if (b) b.click(); return; }
   if (e.key !== 'Escape') return;
   const layers = $$('#layers > .layer'); const top = layers[layers.length - 1];
   if (top && !top.querySelector('.cam') && !top.querySelector('.draw')) { const c = top.querySelector('[data-m="no"],[data-m="close"],[data-p="close"]'); if (c) c.click(); }

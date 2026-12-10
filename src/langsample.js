@@ -1,42 +1,78 @@
 /*
- * Language samples: the word sorting and counting behind the "Language Sample Analysis Log/Tracker"
- * from the RDSPD Language Acquisition training. Pure functions, no screen code, so they can be tested.
+ * Language samples, laid out like the RDSPD "Elicited Language Sample (Pictures)" Language Analysis Tracker.
+ * Pure functions, no screen code, so they can be tested.
  *
- * The app makes a first guess. The teacher can move any word to a different box and change any
- * sentence type. Those choices are saved with the sample and always win over the guess.
+ * The app makes a first guess at where each word goes in the Content table. The teacher can move any
+ * word to a different box. Those choices are saved with the sample and always win over the guess.
  */
 
-// Boxes in the same order as the tracker form (right-hand column).
-export const POS = [
-  ['noun', 'Nouns'], ['pronoun', 'Pronouns'], ['adjective', 'Adjectives'], ['article', 'Articles'],
-  ['verb', 'Verbs'], ['conjunction', 'Conjunctions'], ['adverb', 'Adverbs'], ['preposition', 'Prepositions'],
-  ['interjection', 'Interjections'],
+// Key, as on the form. G = gestured counts with "signed only" in the totals (the training says
+// "Signed only (include gestures)").
+export const MODES = [['S', 'Signed'], ['G', 'Gestured'], ['V', 'Voiced'], ['SV', 'Signed & Voiced']];
+
+// Content table, rows and boxes in the same order as the form.
+export const CONTENT = [
+  { k: 'noun', label: 'Nouns', boxes: [['list', 'List']] },
+  { k: 'verb', label: 'Verb Forms', boxes: [['progressive', 'Progressive (walking)'], ['third', 'Third person singular (walks)'], ['future', 'Future tense (will walk)'], ['regPast', 'Regular past tense (walked)'], ['irrPast', 'Irregular past tense (ran)'], ['action', 'Action (walk)'], ['aux', 'Auxiliary (is, have)']] },
+  { k: 'pronoun', label: 'Pronouns', boxes: [['subjective', 'Subjective (he, she)'], ['objective', 'Objective (her, him)'], ['possessive', 'Possessive (mine, his, hers)'], ['indefinite', 'Indefinite (all, any, none, few, everything)'], ['demonstrative', 'Demonstrative (that, this, these)'], ['reflexive', 'Reflexive (himself, herself)'], ['relative', 'Relative (that, which, who, whom, whose)'], ['reciprocal', 'Reciprocal (each other, one another)'], ['interrogative', 'Interrogative (who, whom, whoever, what, which)']] },
+  { k: 'article', label: 'Articles', boxes: [['list', 'List']] },
+  { k: 'adjective', label: 'Adjectives', boxes: [['descriptive', 'Descriptive'], ['number', 'Number Concepts'], ['comparative', 'Comparative/Superlative'], ['other', 'Other']] },
+  { k: 'adverb', label: 'Adverbs', boxes: [['relative', 'Relative (where, when, why)'], ['time', 'Time (tomorrow, soon)'], ['place', 'Place (there, here)'], ['conjunction', 'Conjunction (however, moreover)'], ['manner', 'Manner (quietly, joyfully, fast)'], ['frequency', 'Frequency (every, yearly)'], ['comment', 'Comment (luckily, unfortunately)'], ['degree', 'Degree (almost, completely)']] },
+  { k: 'preposition', label: 'Prepositions', boxes: [['location', 'Location'], ['time', 'Time'], ['position', 'Position'], ['other', 'Other']] },
+  { k: 'social', label: 'Social Words', boxes: [['greeting', 'Greeting words'], ['polite', 'Please/Thank you'], ['other', 'Other']] },
+  // Not a row on the form: joining words like "and", "but", "because". Kept so every word has a home.
+  { k: 'joining', label: 'Joining words (not on the form)', boxes: [['list', 'and, but, or, because…']] },
 ];
-// Sentence types in the same order as the tracker form (left-hand column).
-export const TYPES = [['simple', 'Simple'], ['compound', 'Compound'], ['complex', 'Complex'], ['compoundComplex', 'Compound-Complex'], ['fragment', 'Fragment']];
-// How it was said. Same three as the form: Voiced, Signed & voiced, Signed only (include gestures).
-export const MODES = [['S', 'Signed only (include gestures)'], ['SV', 'Signed & voiced'], ['V', 'Voiced']];
-// Who said it: C = the child, E = examiner / adult, P = peer.
-export const WHO = [['C', 'Child'], ['E', 'Adult'], ['P', 'Peer']];
+export const BOXES = CONTENT.flatMap((r) => r.boxes.map(([b, lab]) => ({ key: `${r.k}.${b}`, row: r.k, rowLabel: r.label, label: lab })));
+
+// Sentence Structures Observed + Informal Observations, word for word from the form.
+export const STRUCTURES = [
+  { k: 'combo', label: 'Word combinations', items: ['noun+verb (frog jump)', 'verb+noun (eat cake)', 'noun+noun (car baby)', 'adjective+noun (big man)', 'interrogative (where book?)', 'expression/interjection (uh oh!, Stop!)', 'common phrases/idiomatic phrase (Come here!)'] },
+  { k: 'decl', label: 'Declarative forms', items: ['subject+verb+object (I like milk.)', 'subject+verb+adjective (The cake tastes good.)', 'subject+verb+prepositional phrase (The bear sleeps in the cave.)', 'subject+verb+object+prepositional phrase (I smell food in the store.)', 'one clause+infinitive (I want to put cheese on top.)'] },
+  { k: 'neg', label: 'Negation/Contractions', items: ['Single words only (no, all gone)', 'Negative (not/no) + X (No pizza.)', "Don't or can't (I don't like pizza.)", 'Negative element between subject and predicate (red not green)', 'Negatives with auxiliary verbs (subj+aux+neg+verb) (The boy is not running.)', "Isn't, aren't, doesn't, didn't, won't", "Wasn't, wouldn't, couldn't, and shouldn't", 'Indefinite forms like nobody, no one, none, and nothing'] },
+  { k: 'quest', label: 'Question Forms', items: ['Declarative sentences with rising intonation (You are leaving?)', 'Yes/no questions', 'what and where questions (What fell off the table?)', 'That + X (That hot?)', 'What + noun phrase + (doing)?', 'Where + noun phrase + (going)?', 'What/where + subject + predicate', 'Questions containing auxiliary verbs do, can, and will', 'When and how', 'Negative interrogatives.'] },
+  { k: 'complex', label: 'Complex Sentences', items: ['Joined two clauses with and (She ate a cookie and I ate pizza.)', 'Joined clauses using but, so, or, and if (She was late, but we were ready.)', 'Joined clauses using because, when, but, so (Tim is grounded because he got in trouble.)', 'Direct discourse (The girl is saying, "I am hungry.")', 'Indirect discourse (Tommy told me that it is hot.)', 'One clause+ infinitive phrases (to follow, to eat, to run) (I need to follow the directions.)', 'Gerunds -noun form of a verb ending with -ing (dancing, playing, eating)', 'Three-clauses joined by two conjunctions'] },
+];
+export const INFORMAL = ['Greeted people', 'Pointed at objects of interest', 'Reciprocated social smile', 'Used appropriate conversational turn-taking', 'Protested appropriately', 'Responded to "no"', 'Helped clean up', 'Followed two-step directions', 'Followed three-step directions', 'Asked questions for information', 'Announced topic shifts', 'Shrugged shoulders', 'Shook head for no', 'Nodded head for yes', 'Responded "I don\'t know"', 'Refused task (pushed away, closed eyes, turned body, etc)'];
 
 const list = (s) => s.split(/\s+/).filter(Boolean);
-const LEX = {
-  article: list('a an the this that these those some any every each all another'),
-  pronoun: list("i me my mine you your yours he him his she her hers it its we us our ours they them their theirs myself yourself himself herself itself ourselves themselves who whom whose what which something anything nothing everything someone somebody anyone anybody everyone everybody nobody one i'm you're he's she's it's we're they're i'll you'll i've let's there's that's what's"),
-  conjunction: list('and but or so because if then after before while since until although though unless whether nor'),
-  preposition: list('in on at to from with without for of by under over behind between into onto out off about around through near across along inside outside like during against toward towards past beside above below upon'),
-  interjection: list('oh uh um umm hmm yay wow ok okay yes yeah yep no nope hi hello hey bye goodbye aah ah ahh aaah ahhh oops ouch please thanks alright yum woo woohoo woo-hoo sure huh whoa shh wait'),
-  adverb: list("not never always very really too also now here there again away back together alone soon later today tonight tomorrow yesterday still just only almost maybe even down up where when why how more most less ever already once twice first next last fast slow well n't"),
-  adjective: list('big little small tiny good bad happy sad mad angry scared hot cold warm cool dirty clean tall short long new old young red blue green yellow orange purple pink black white brown gray grey favorite different same other pretty funny nice silly hungry tired sick fun great best better worse worst high low loud quiet hard soft wet dry full empty right wrong sorry ready busy cute two three four five six seven eight nine ten many few lots'),
-  verb: list("is am are was were be been being do does did don't doesn't didn't have has had go goes going went gone gonna come comes came want wants wanted wanna like likes love loves see sees saw seen look looks eat eats ate play plays run runs ran walk walks sit sits sat stand stands help helps make makes made take takes took give gives gave get gets got put puts read reads write writes wrote say says said tell tells told know knows knew think thinks thought wash swim swam drive drove work works find found show shows wait waits need needs can can't could will won't would should must may might finish finished open close fell fall falls jump ride rode color sleep slept wake woke try tried push pull move cry laugh sign signs signed talk talks live die born bring brought buy bought catch caught draw drew drink drank feel felt hear heard hold held keep kept leave left let lose lost meet met pay sing sang sleep stop teach taught understand win won ask asked call learn listen watch"),
-};
-const PAST_IRREGULAR = new Set(list('was were did had went came ate ran sat made took gave got said told knew thought swam drove found fell rode slept woke brought bought caught drew drank felt heard held kept left lost met paid sang taught won saw wrote'));
-const MODALS = new Set(list("will won't would can can't could should must may might gonna"));
-const SUBORD = new Set(list('because if when after before while since until although though unless whether'));
-const COORD = new Set(list('and but or so'));
-
-const LOOKUP = new Map();
-for (const [cat, words] of Object.entries(LEX)) for (const w of words) if (!LOOKUP.has(w)) LOOKUP.set(w, cat);
+const L = {};
+const put = (key, words) => { for (const w of list(words)) if (!L[w]) L[w] = key; };
+// Order matters: the first box a word is put in wins.
+put('article.list', 'a an the');
+put('pronoun.demonstrative', 'this that these those');
+put('pronoun.reflexive', 'myself yourself himself herself itself ourselves yourselves themselves');
+put('pronoun.interrogative', 'what which who whom whoever whatever');
+put('pronoun.relative', 'whose');
+put('pronoun.subjective', "i you he she we they it i'm you're he's she's it's we're they're i'll you'll he'll she'll we'll they'll i've we've they've i'd let's");
+put('pronoun.objective', 'me him us them');
+put('pronoun.possessive', 'my mine your yours his her hers its our ours their theirs');
+put('pronoun.indefinite', 'all any none few everything something anything nothing someone somebody anyone anybody everyone everybody nobody no-one some many much each both several another');
+put('verb.future', "will won't gonna wanna'll shall");
+put('verb.aux', "is am are was were be been being do does did don't doesn't didn't isn't aren't wasn't weren't have has had haven't hasn't can can't could couldn't would wouldn't should shouldn't may might must");
+put('verb.irrPast', 'went came ate ran sat made took gave got said told knew thought swam drove found fell rode slept woke brought bought caught drew drank felt heard held kept left lost met paid sang taught won saw wrote broke chose flew forgot froze hid hit hurt sent shut spent stood stole threw understood wore');
+put('verb.third', 'goes wants likes loves sees looks eats plays runs walks sits stands helps makes takes gives gets puts reads writes says tells knows thinks washes swims drives works finds shows waits needs signs talks lives falls jumps rides colors sleeps cries laughs tries pushes pulls moves opens closes');
+put('verb.action', "go come want like love see look eat play run walk sit stand help make take give get put read write say tell know think wash swim drive work find show wait need finish open close fall jump ride color sleep wake try push pull move cry laugh sign talk live die bring buy catch draw drink feel hear hold keep leave let lose meet pay sing stop teach understand win ask call learn listen watch dance build climb throw kick hug kiss cook clean cut fly hide hit hurt sing smell taste touch turn use wear born");
+put('social.greeting', 'hi hello hey bye goodbye morning night');
+put('social.polite', 'please thanks thank sorry welcome excuse');
+put('social.other', 'yes yeah yep no nope ok okay oh uh um umm hmm yay wow aah ah ahh aaah ahhh oops ouch alright yum woo woohoo woo-hoo sure huh whoa shh uh-oh');
+put('adverb.relative', 'where when why how');
+put('adverb.time', 'now today tonight tomorrow yesterday soon later already still yet before after then first next last early late');
+put('adverb.place', 'here there away back home outside inside upstairs downstairs everywhere somewhere');
+put('adverb.conjunction', 'however moreover therefore also besides instead otherwise');
+put('adverb.manner', 'fast slow quickly slowly quietly loudly carefully well hard together alone');
+put('adverb.frequency', 'always never sometimes often usually again once twice every daily weekly yearly');
+put('adverb.comment', 'luckily unfortunately maybe hopefully probably actually really');
+put('adverb.degree', 'very too so almost completely just only even quite more most less');
+put('adverb.degree', 'not');
+put('preposition.location', 'in on at under behind between next near by beside inside outside');
+put('preposition.time', 'during until since');
+put('preposition.position', 'up down over above below across through around into onto off out along toward towards');
+put('preposition.other', 'to from with without for of about like against');
+put('joining.list', 'and but or nor because if though although unless while whether');
+put('adjective.number', 'one two three four five six seven eight nine ten eleven twelve hundred second third half zero');
+put('adjective.comparative', 'bigger biggest smaller smallest better best worse worst taller tallest faster fastest older oldest younger youngest happier happiest longer longest');
+put('adjective.descriptive', 'big little small tiny good bad happy sad mad angry scared hot cold warm cool dirty clean tall short long new old young red blue green yellow orange purple pink black white brown gray grey favorite different same other pretty funny nice silly hungry tired sick fun great high low loud quiet soft wet dry full empty right wrong ready busy cute fast slow');
 
 // Words only: drop notes in (brackets) like gestures or "(2x)", drop *name of peer* and XXX.
 export function words(text) {
@@ -51,115 +87,100 @@ export function words(text) {
 }
 export const hasXXX = (text) => /\bxxx\b/i.test(String(text || ''));
 
-// First guess for one word. Teacher choices (overrides) always win.
-export function guessPOS(word, overrides = {}) {
+// Utterances in one row: split at . ? ! and new lines. A row with words but no end mark is one utterance.
+export function utterances(text) {
+  return String(text || '').replace(/\([^)]*\)/g, (m) => m.replace(/[.?!]/g, ' ')).split(/[.?!\n]+/).map((s) => s.trim()).filter((s) => words(s).length || hasXXX(s));
+}
+
+// First guess for one word, as "row.box". Teacher choices (overrides) always win.
+export function guessBox(word, overrides = {}) {
   const w = String(word).toLowerCase();
   if (overrides[w]) return overrides[w];
-  if (LOOKUP.has(w)) return LOOKUP.get(w);
-  if (/^[a-z]+n't$/.test(w)) return 'verb';
-  if (/ing$/.test(w) && w.length > 4) return 'verb';
-  if (/ed$/.test(w) && w.length > 3) return 'verb';
-  if (/ly$/.test(w) && w.length > 3) return 'adverb';
-  if (/(ful|less|ous|ish|y)$/.test(w) && w.length > 4 && !/(ly|day|boy|toy|key|way|guy|baby|lady|daddy|mommy|puppy|kitty|party|story|family|sky)$/.test(w)) return 'adjective';
-  return 'noun';
+  if (L[w]) return L[w];
+  if (/^[a-z]+n't$/.test(w)) return 'verb.aux';
+  if (/self$|selves$/.test(w)) return 'pronoun.reflexive';
+  if (/ing$/.test(w) && w.length > 4 && !NOT_ING.has(w) && !/thing$/.test(w)) return 'verb.progressive';
+  if (/ed$/.test(w) && w.length > 3 && !/(bed|red|sled|shed|need|seed|weed|feed)$/.test(w)) return 'verb.regPast';
+  if (/ly$/.test(w) && w.length > 4 && !/(family|fly|belly|jelly|lily|holly|ally|bully|silly|ugly|curly|early)$/.test(w)) return 'adverb.manner';
+  if (/(est|er)$/.test(w) && w.length > 4 && L[w.replace(/(est|er)$/, '')] === 'adjective.descriptive') return 'adjective.comparative';
+  if (/(ful|less|ous|ish|ive|able)$/.test(w) && w.length > 5) return 'adjective.descriptive';
+  return 'noun.list';
 }
 
-// First guess at the sentence type of one child line.
-export function guessType(text, overrides = {}) {
-  const ws = words(text);
-  if (!ws.length) return 'fragment';
-  const tags = ws.map((w) => guessPOS(w, overrides));
-  const verbs = tags.filter((t) => t === 'verb').length;
-  if (!verbs) return 'fragment';
-  const sub = ws.some((w) => SUBORD.has(w));
-  const coord = ws.some((w, i) => i > 0 && COORD.has(w));
-  if (sub && coord && verbs >= 3) return 'compoundComplex';
-  if (sub && verbs >= 2) return 'complex';
-  if (coord && verbs >= 2) return 'compound';
-  return 'simple';
-}
-
-function tenseOf(ws, overrides) {
-  const out = { past: 0, present: 0, progressive: 0, future: 0 };
-  ws.forEach((w, i) => {
-    if (guessPOS(w, overrides) !== 'verb') return;
-    const prev = ws[i - 1];
-    if (w === 'will' || w === 'gonna' || (w === 'going' && ws[i + 1] === 'to')) { out.future++; return; }
-    if (MODALS.has(w)) return;
-    if (/ing$/.test(w)) { if (w !== 'going' || ws[i + 1] !== 'to') out.progressive++; return; }
-    if (PAST_IRREGULAR.has(w) || (/ed$/.test(w) && w.length > 3)) { out.past++; return; }
-    if (prev === 'will' || prev === 'gonna' || prev === 'to') return;
-    out.present++;
-  });
-  return out;
-}
-
-/* Turn a typed or pasted log into lines.
- * Understands: numbers at the start ("12."), who at the start ("C:", "E:", "P:", "*peer*"),
- * how it was said in brackets ("[S]", "[SV]", "[V]"), and a whole line in (brackets) as a note.
- */
-export function parseLog(text, defaults = { who: 'C', mode: 'S', pic: null }) {
-  const out = [];
-  for (let raw of String(text || '').split(/\r?\n/)) {
-    let t = raw.trim().replace(/^[•\-–]\s*/, '');
-    if (!t) continue;
-    let pic = defaults.pic || null;
-    const num = t.match(/^(\d{1,2})[.)]\s+/);
-    if (num) { pic = +num[1]; t = t.slice(num[0].length); }
-    let who = defaults.who || 'C';
-    const w = t.match(/^(C|E|P|child|adult|peer|teacher)\s*[:\-–]\s*/i);
-    if (w) { const k = w[1].toLowerCase(); who = k === 'e' || k === 'adult' || k === 'teacher' ? 'E' : k === 'p' || k === 'peer' ? 'P' : 'C'; t = t.slice(w[0].length); }
-    else if (/^\*?peer\*?\s*[-–:]/i.test(t)) { who = 'P'; t = t.replace(/^\*?peer\*?\s*[-–:]\s*/i, ''); }
-    let mode = defaults.mode || 'S';
-    const m = t.match(/\[(S|SV|V)\]/i);
-    if (m) { mode = m[1].toUpperCase(); t = t.replace(m[0], '').trim(); }
-    if (/^\([^)]*\)$/.test(t) && !w) {
-      // A line that is only a note, like "(peer asks a question)".
-      out.push({ who: /peer/i.test(t) ? 'P' : 'N', mode, text: t, pic });
-      continue;
-    }
-    out.push({ who, mode, text: t, pic });
-  }
-  return out;
-}
+const NOT_ING = new Set(list('king ring wing spring string swing morning evening ceiling building birthday ping pong sling sting'));
+const MODE_TOTAL = { S: 'S', G: 'S', SV: 'SV', V: 'V' };
 
 /* Everything the tracker form asks for, for one sample.
- * sample = { kind: 'spontaneous' | 'elicited', lines: [{ who, mode, text, pic, type }], overrides: { word: pos } }
+ * sample = { kind, rows: [{ ctx, text, mode, comment }], overrides: { word: 'row.box' } }
  */
 export function analyze(sample) {
   const ov = (sample && sample.overrides) || {};
-  const lines = ((sample && sample.lines) || []).filter((l) => l.who === 'C' && String(l.text || '').trim());
-  const clear = lines.filter((l) => !hasXXX(l.text));
-  const pos = Object.fromEntries(POS.map(([k]) => [k, new Map()]));
-  const types = Object.fromEntries(TYPES.map(([k]) => [k, 0]));
+  const rows = ((sample && sample.rows) || []).filter((r) => String(r.text || '').trim());
+  const boxes = Object.fromEntries(BOXES.map((b) => [b.key, new Map()]));
   const modes = { S: 0, SV: 0, V: 0 };
-  const tenses = { past: 0, present: 0, progressive: 0, future: 0 };
-  let total = 0, clearWords = 0;
-  for (const l of lines) {
-    const ws = words(l.text);
+  let total = 0, uttN = 0, clearN = 0, clearWords = 0;
+  for (const r of rows) {
+    const ws = words(r.text);
     total += ws.length;
-    if (!hasXXX(l.text)) clearWords += ws.length;
-    modes[l.mode in modes ? l.mode : 'S'] += ws.length;
-    for (const w of ws) { const m = pos[guessPOS(w, ov)]; m.set(w, (m.get(w) || 0) + 1); }
-    const ty = l.type || guessType(l.text, ov); types[ty] = (types[ty] || 0) + 1;
-    const t = tenseOf(ws, ov); for (const k in t) tenses[k] += t[k];
+    modes[MODE_TOTAL[r.mode] || 'S'] += ws.length;
+    for (const w of ws) { const key = boxes[guessBox(w, ov)] ? guessBox(w, ov) : 'noun.list'; boxes[key].set(w, (boxes[key].get(w) || 0) + 1); }
+    for (const u of utterances(r.text)) { uttN++; if (!hasXXX(u)) { clearN++; clearWords += words(u).length; } }
   }
-  const counts = Object.fromEntries(POS.map(([k]) => [k, [...pos[k].values()].reduce((a, b) => a + b, 0)]));
-  const ranked = POS.map(([k, label]) => ({ k, label, n: counts[k] })).filter((x) => x.n).sort((a, b) => b.n - a.n);
-  const pics = new Set(lines.map((l) => l.pic).filter(Boolean));
   const round = (n) => Math.round(n * 10) / 10;
+  const rowCounts = Object.fromEntries(CONTENT.map((c) => [c.k, c.boxes.reduce((a, [b]) => a + [...boxes[`${c.k}.${b}`].values()].reduce((x, y) => x + y, 0), 0)]));
   const mainMode = Object.entries(modes).sort((a, b) => b[1] - a[1])[0];
   return {
-    utterances: lines.length,
-    intelligible: clear.length,
+    rowsUsed: rows.length,
+    utterances: uttN,
+    intelligible: clearN,
     totalWords: total,
-    avgLength: clear.length ? round(clearWords / clear.length) : 0,
-    perPicture: pics.size ? round(total / pics.size) : 0,
-    pictures: pics.size,
+    avgLength: clearN ? round(clearWords / clearN) : 0,
+    perRow: rows.length ? round(total / rows.length) : 0,
     modes, mainMode: total ? mainMode[0] : null,
-    types, tenses, counts, ranked,
-    wordsBy: Object.fromEntries(POS.map(([k]) => [k, [...pos[k].entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))])),
+    rowCounts,
+    ranked: CONTENT.map((c) => ({ k: c.k, label: c.label, n: rowCounts[c.k] })).filter((x) => x.n).sort((a, b) => b.n - a.n),
+    boxes: Object.fromEntries(BOXES.map((b) => [b.key, [...boxes[b.key].entries()].sort((a, c) => c[1] - a[1] || a[0].localeCompare(c[0]))])),
   };
+}
+
+export const rowWordCount = (text) => words(text).length;
+
+// Years and months between a birthdate and the date of evaluation, like "7 years, 4 months".
+export function chronAge(birth, on) {
+  if (!birth || !on) return '';
+  const b = new Date(birth + 'T12:00:00'), d = new Date(String(on).slice(0, 10) + 'T12:00:00');
+  if (isNaN(b) || isNaN(d) || d < b) return '';
+  let m = (d.getFullYear() - b.getFullYear()) * 12 + (d.getMonth() - b.getMonth());
+  if (d.getDate() < b.getDate()) m--;
+  const y = Math.floor(m / 12); m %= 12;
+  return `${y} year${y === 1 ? '' : 's'}, ${m} month${m === 1 ? '' : 's'}`;
+}
+
+// Samples saved by the first draft kept a list of lines. Turn them into form rows; nothing is lost.
+export function upgradeSample(x) {
+  if (!x || x.rows) return x;
+  const lines = x.lines || [];
+  let rows;
+  if (x.kind === 'elicited') {
+    rows = Array.from({ length: 15 }, () => ({ ctx: '', text: '', mode: 'S', comment: '' }));
+    for (const l of lines) {
+      const i = Math.min(Math.max((+l.pic || 1) - 1, 0), 14);
+      if (l.who === 'C') { rows[i].text = (rows[i].text ? rows[i].text + ' ' : '') + l.text; rows[i].mode = l.mode || rows[i].mode; }
+      else rows[i].comment = (rows[i].comment ? rows[i].comment + ' ' : '') + `${l.who === 'P' ? 'Peer' : l.who === 'E' ? 'Examiner' : 'Note'}: ${l.text}`;
+    }
+  } else {
+    rows = [];
+    for (const l of lines) {
+      if (l.who === 'C') rows.push({ ctx: '', text: l.text, mode: l.mode || 'S', comment: '' });
+      else if (rows.length) rows[rows.length - 1].comment = (rows[rows.length - 1].comment ? rows[rows.length - 1].comment + ' ' : '') + `${l.who === 'P' ? 'Peer' : l.who === 'E' ? 'Examiner' : 'Note'}: ${l.text}`;
+      else rows.push({ ctx: l.text, text: '', mode: 'S', comment: '' });
+    }
+  }
+  // Old box names → form boxes.
+  const map = { noun: 'noun.list', pronoun: 'pronoun.subjective', adjective: 'adjective.descriptive', article: 'article.list', verb: 'verb.action', conjunction: 'joining.list', adverb: 'adverb.manner', preposition: 'preposition.other', interjection: 'social.other' };
+  const overrides = {};
+  for (const [w, k] of Object.entries(x.overrides || {})) overrides[w] = map[k] || k;
+  return Object.assign({}, x, { rows, overrides, checks: x.checks || {}, examples: x.examples || {}, informal: x.informal || {} });
 }
 
 // "Comparing Language Samples" paragraph from the training, filled in from two samples. A draft to edit.

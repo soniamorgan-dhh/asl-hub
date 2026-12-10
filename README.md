@@ -71,10 +71,10 @@ Never commit student names, videos, backups or other student information. Test d
 - **Soft banner** of the five signers (background removed) across the top of the Teacher Portal. Removed from the opening screen.
 - **Message board** on the student's main page, with a twinkling star for new messages, instead of a Messages tile.
 
-## v3.14 (Dec 2026, test copy)
-- **Language samples** in Teacher Portal → Tracking (next to Quick log and Reports). Spontaneous or picture-elicited (15 pictures).
-  Type it live, type it up from a video (recorded or chosen on the iPad, plays on the same page), or copy in a log someone kept.
-  The app fills in the RDSPD **Language Sample Analysis Log/Tracker**: sentence types, average sentence length, verb tenses,
-  and words sorted into the same boxes as the form. Tap a word to move it; change any sentence type. Counts signed only /
-  signed & voiced / voiced, drafts the "Comparing language samples" paragraph, and prints the tracker.
+## v3.14–3.15 (Dec 2026, Language samples branch only — not live)
+- **Language samples** in Teacher Portal → Tracking (next to Quick log and Reports), laid out like the RDSPD
+  **Picture-Elicited Language Analysis Tracker**: header (birthdate → chronological age), Context / Dialogue / # of words /
+  Comments for Picture #1–15 (spontaneous: rows you add), key S / G / V / SV / XXX, totals, the Content table with the
+  form's boxes (the app sorts the words first; tap a word to move it), Sentence Structures Observed with Examples,
+  Informal Observations, Data for PLAAFP (drafts "Comparing language samples"), Print. Dictation works in every box.
   Saved in the tracking store (`type: 'sample'`), so backups carry them with no database change. Quick log stays.
