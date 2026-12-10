@@ -70,3 +70,11 @@ Never commit student names, videos, backups or other student information. Test d
 - **One teacher picture everywhere** (Teacher button, Teacher Portal logo and button, Grown-up tools).
 - **Soft banner** of the five signers (background removed) across the top of the Teacher Portal. Removed from the opening screen.
 - **Message board** on the student's main page, with a twinkling star for new messages, instead of a Messages tile.
+
+## v3.14–3.15 (Dec 2026, Language samples branch only — not live)
+- **Language samples** in Teacher Portal → Tracking (next to Quick log and Reports), laid out like the RDSPD
+  **Picture-Elicited Language Analysis Tracker**: header (birthdate → chronological age), Context / Dialogue / # of words /
+  Comments for Picture #1–15 (spontaneous: rows you add), key S / G / V / SV / XXX, totals, the Content table with the
+  form's boxes (the app sorts the words first; tap a word to move it), Sentence Structures Observed with Examples,
+  Informal Observations, Data for PLAAFP (drafts "Comparing language samples"), Print. Dictation works in every box.
+  Saved in the tracking store (`type: 'sample'`), so backups carry them with no database change. Quick log stays.

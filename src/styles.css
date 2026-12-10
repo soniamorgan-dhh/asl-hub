@@ -513,3 +513,60 @@ details.adult summary .teacherpic{margin-right:4px}
 /* soft banner of signers across the top of every Teacher Portal page */
 .teacherbanner{display:flex;justify-content:center;margin:-6px 0 14px;pointer-events:none}
 .teacherbanner img{width:auto;max-width:92%;height:150px;object-fit:contain;opacity:.35}
+
+/* ================= v3.14 Language samples, laid out like the Picture-Elicited tracker form ================= */
+.lsrow{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);font:inherit;color:var(--ink);cursor:pointer}
+.lsrow:hover{border-color:var(--blue)}
+.lskind{font-weight:700;padding:4px 12px;border-radius:999px;background:var(--teal-soft);color:var(--teal)}
+.lskind.k-elicited{background:var(--blue-soft);color:var(--blue)}
+.lsdate{font-weight:700}
+section.panel{margin-top:16px}
+section.panel h2{margin:0}
+h1 small{font-size:1rem;font-weight:400}
+.lshcols{display:grid;grid-template-columns:1fr 1fr 230px;gap:20px;align-items:start}
+.lsfield{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;min-height:44px}
+.lsfield>span{font-weight:700;font-size:.95rem}
+.lskey{display:flex;flex-direction:column;gap:4px;background:var(--amber-soft);border-radius:16px;padding:12px 14px;font-size:.92rem}
+.lsvideo{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.lsvideo video{width:100%;max-width:560px;border-radius:16px;background:#26233D}
+.lsformwrap{overflow-x:auto}
+.lsform{width:100%;border-collapse:collapse;min-width:720px}
+.lsform th{background:var(--blue-soft);font-weight:700;padding:8px;border:1px solid var(--line2);text-align:center}
+.lsform td{border:1px solid var(--line2);padding:8px;vertical-align:top}
+.lsform td.ctx{width:20%}.lsform td.ctx b{display:block;margin-bottom:6px}
+.lsform td.dlg{width:46%}.lsform td.wc{width:8%;text-align:center;font-weight:800;font-size:1.2rem;vertical-align:middle}
+.lsform td.cmt{width:26%}.lsform td.cmt{position:relative}
+.lsform textarea,.lsform input{width:100%}
+.lsform textarea{min-height:64px;resize:vertical}
+.lsform .lsmode{margin-top:6px;min-height:40px;width:auto}
+.lsform .xxx{display:block;font-size:.7rem;color:var(--red)}
+.lsform td.cmt .iconbtn{margin-top:6px}
+.lstotals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.lstotals div{background:var(--blue-soft);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lstotals span{font-size:.9rem}.lstotals b{font-size:1.4rem}
+.lscontent{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:14px;overflow:hidden}
+.lscrow{display:grid;grid-template-columns:120px 1fr;border-top:1px solid var(--line2)}
+.lscrow:first-child{border-top:0}
+.lscname{background:var(--blue-soft);font-weight:800;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.lscname small{font-weight:600;color:var(--muted)}
+.lscrow.r-joining .lscname{background:var(--line);font-weight:600;font-size:.9rem}
+.lscboxes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.lscbox{border-left:1px solid var(--line2);padding:8px;min-height:64px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lscl{font-size:.78rem;color:var(--muted);line-height:1.2}
+.lswords{display:flex;flex-wrap:wrap;gap:5px}
+.wchip{border:1.5px solid var(--line2);background:var(--card);border-radius:999px;padding:3px 9px;font:inherit;font-size:.9rem;cursor:pointer;color:var(--ink)}
+.wchip small{margin-left:3px;color:var(--muted)}
+.wchip:hover{border-color:var(--blue);background:var(--blue-soft)}
+.lsgroup{border-top:1px solid var(--line);padding-top:12px}
+.lsgroup h3{margin:0 0 8px;text-decoration:underline;text-underline-offset:3px}
+.lsgcols{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+.lscheck{display:flex;gap:10px;align-items:flex-start;min-height:36px;cursor:pointer}
+.lscheck input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--teal)}
+.lsinformal{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 18px;margin-bottom:10px}
+.lsrising{gap:8px;align-items:center;margin-top:6px}
+.lsmove{display:flex;flex-direction:column;gap:12px;margin:14px 0;max-height:60vh;overflow:auto}
+.lsmove .chip{font-size:.85rem}
+.lscompare{background:var(--teal-soft);border-radius:16px;padding:14px 16px}
+.lscompare p{margin:8px 0}
+@media (max-width:900px){.lshcols{grid-template-columns:1fr}.lsgcols{grid-template-columns:1fr}.lscboxes{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}.lstotals{grid-template-columns:1fr}.lsinformal{grid-template-columns:1fr}}
+.lsprint .lscboxes{grid-auto-flow:column}.lsprint .lsphead{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lsprint ul.plain{list-style:none;padding:0;margin:0}
