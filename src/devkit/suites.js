@@ -172,12 +172,12 @@ export const SUITES = [
     await t.step('Starred card shows a star', () => expect(!!d.$('.card[aria-label="apple"] .focusstar'), 'No star on the card'));
   } },
 
-  { id: 'dictswitch', name: 'Words / Phrases switch and built-in pictures', run: async (t, d) => {
+  { id: 'dictswitch', name: 'My Phrases button and built-in pictures', run: async (t, d) => {
     await pickA(d);
+    await t.step('My Phrases has its own button on the main page', async () => { await d.tap('My Phrases'); await d.waitFor(() => d.$('[aria-label="more apple please"]'), 'the phrase card'); });
+    await d.tap('Back');
     await d.tap('My Dictionary');
-    await t.step('Words / Phrases switch is on My Dictionary', async () => { await d.button(/Words$/); await d.button(/Phrases$/); });
-    await t.step('Phrases shows the saved phrase', async () => { await d.tap(/Phrases$/); await d.waitFor(() => d.$('[aria-label="more apple please"]'), 'the phrase card'); });
-    await t.step('Words brings the words back', async () => { await d.tap(/Words$/); await d.waitFor(() => d.$$('#grid .card').length === 2, 'two word cards'); });
+    await t.step('My Dictionary shows the words', async () => { await d.waitFor(() => d.$$('#grid .card').length === 2, 'two word cards'); });
     await t.step('No outside picture search anywhere', () => expect(!d.$('a[href*="google"]'), 'A Google link is showing'));
     await d.tap('more');
     await t.step('Word page has no more than 4 big student actions', () => {
@@ -212,9 +212,9 @@ export const SUITES = [
     await t.step('Old settings for this student are kept (video length)', async () => { const s = await readAll('profiles'); expect(s.find((x) => x.id === 'p_demo1').prefs.videoLength === 3, 'Video length changed'); });
     await t.step('Student B is not changed', async () => { const s = await readAll('profiles'); expect(!s.find((x) => x.id === 'p_demo2').prefs.preset, 'Student B changed'); });
     await d.tap('Students menu'); await d.tap(/^Back to/);
-    await t.step('Student Home shows 2 tiles and no written words', async () => {
+    await t.step('Student Home shows 3 tiles (Dictionary, Phrases, Practice) and no written words', async () => {
       await d.el('h1.hi');
-      expect(d.$$('.bigtile').length === 2, `${d.$$('.bigtile').length} tiles`);
+      expect(d.$$('.bigtile').length === 3, `${d.$$('.bigtile').length} tiles`);
       expect(d.doc.body.classList.contains('np'), 'Written words still showing');
     });
     await t.step('Advanced signer turns everything back on', async () => {

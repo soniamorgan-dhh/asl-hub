@@ -327,7 +327,7 @@ function render() {
   $('#app').innerHTML = (SANDBOX ? `<div class="sandboxbar">${window.top === window.self ? 'Practice copy · made-up students · <a href="/">Back to my app</a>' : 'Test copy · made-up students'}</div>` : '') + (r === 'start' ? '' : topbar()) + `<main id="main" class="${r === 'start' ? 'launchmain' : ''}">${S.grown ? '<div class="teacherbanner" aria-hidden="true"><img src="/img/signers.png" alt="" width="1400" height="393"></div>' + backupBanner() : ''}${html}</main>` + devkitButton();
   hydrate($('#app'));
   if (r === 'settings') fillStorageInfo();
-  if (r === 'messages' || r === 'home') markRead();
+  if (r === 'messages' || r === 'home') { markRead(); repairMessagePosters(); }
   document.body.classList.toggle('grown', !!S.grown);
 }
 function go(route) { S.route = route; render(); window.scrollTo(0, 0); if (route.name === 'who' && typeof tryUpdate === 'function') tryUpdate(); }
@@ -355,7 +355,6 @@ function viewDictPhrases() {
     <div class="grid" style="margin-top:14px">${list.length ? list.map(phraseCardHTML).join('') : `<div class="empty panel" style="grid-column:1/-1"><h2>No phrases yet</h2><p class="muted">Type what you want to say, then record yourself signing it.</p><button class="btn primary big" data-act="new-phrase">${icon('plus')} Make my first phrase</button></div>`}</div>`;
 }
 function viewDict() {
-  if (S.dictMode === 'phrases') return viewDictPhrases();
   const nFocus = focusWords().length;
   if (!nFocus) S.focusOnly = false;
   const cats = ['All', ...[...new Set(S.words.map((w) => w.category || 'Other'))].sort()];
@@ -363,7 +362,6 @@ function viewDict() {
   const backup = '';
   return `<div class="row spread"><div><h1>My Dictionary</h1><div class="muted">${S.words.length} word${S.words.length === 1 ? '' : 's'} I made${S.words.length ? ' · press and hold a card for more' : ''}</div></div>
     <label class="search">${icon('search')}<span class="vh">Find a word</span><input id="q" type="search" placeholder="Find a word" value="${esc(S.q)}" autocomplete="off" autocapitalize="none"></label>
-    ${dictToggleHTML()}
     <button class="btn primary big" data-act="new-word">${icon('plus')} New word</button></div>
     ${a2hsBanner()}${backup}
     ${S.words.length ? `<div class="chips" style="margin-top:14px" role="group" aria-label="Category">${nFocus ? `<button class="chip focus ${S.focusOnly ? 'on' : ''}" data-act="focus-only" aria-pressed="${S.focusOnly}">${icon('star', 20)} This week</button>` : ''}${cats.map((c) => `<button class="chip ${S.cat === c ? 'on' : ''}" data-act="cat" data-cat="${esc(c)}" aria-pressed="${S.cat === c}">${esc(c)}</button>`).join('')}</div>` : ''}
@@ -377,7 +375,8 @@ function viewWord() {
   const vers = w.versions.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const inProjects = S.projects.filter((p) => p.wordIds.includes(w.id)).length;
   const uses = S.slt.filter((e) => e.wordId === w.id).length;
-  return `<div class="row"><button class="iconbtn" data-act="go-dict" aria-label="Back to my dictionary">${icon('back')}</button><span class="muted">${esc(w.category || 'Other')}</span></div>
+  return `<div class="row spread"><div class="row"><button class="iconbtn" data-act="go-dict" aria-label="Back to my dictionary">${icon('back')}</button><span class="muted">${esc(w.category || 'Other')}</span></div>
+    <button class="btn primary big" data-act="new-word">${icon('plus')} Make a new word</button></div>
   <div class="split">
     <div class="bigcard vwrap"><div class="media k-${v ? v.kind : ''}">${mediaInner(v, true, w.word)}</div>${v && v.kind === 'video' ? vctlHTML() : ''}<div class="cw">${esc(fmtWord(w.word))}</div></div>
     <div class="stack">
@@ -967,7 +966,7 @@ function openCamera(kind, opts = {}) {
         if (cancelled) return;
         const blob = new Blob(chunks, { type: (rec.mimeType || mime || 'video/mp4').split(';')[0] });
         if (!blob.size) { toast('The recording was empty. Try again.'); return finish(null); }
-        finish({ kind: 'video', blob, poster });
+        finish({ kind: 'video', blob, poster: poster instanceof Blob ? poster : null });
       };
       rec.start(250); recording = true;
       const fg = $('#frameGuide', el); if (fg) fg.hidden = true;
@@ -979,7 +978,7 @@ function openCamera(kind, opts = {}) {
       timer = setInterval(async () => {
         const p = (Date.now() - t0) / len;
         $('#recFill', el).style.width = Math.min(100, p * 100) + '%';
-        if (!poster && p > 0.4 && v.videoWidth) { poster = 'pending'; poster = await snap(); }
+        if (!poster && v.videoWidth && (p > 0.4 || Date.now() - t0 > 1200)) { poster = 'pending'; poster = await snap(); }
         if (p >= 1) stopRec();
       }, 100);
     }
@@ -1354,6 +1353,23 @@ const byNewest = (a, b) => stampOf(b).localeCompare(stampOf(a));
 const byOldest = (a, b) => stampOf(a).localeCompare(stampOf(b));
 const phraseMedia = (ph) => ({ kind: ph.kind, mediaId: ph.mediaId, posterId: ph.posterId });
 async function blobOfMedia(id) { const m = id && await getOne('media', id); return m ? new Blob([m.data], { type: m.type }) : null; }
+/* A video with no still picture shows as an empty box. Make the picture from the video and save it. */
+async function ensurePoster(rec, store) {
+  if (!rec || rec.kind !== 'video' || !rec.mediaId || rec.posterId) return false;
+  try {
+    const blob = await blobOfMedia(rec.mediaId); if (!blob) return false;
+    const pb = await posterFromVideo(blob); if (!(pb instanceof Blob)) return false;
+    rec.posterId = await putMedia(pb); await putOne(store, rec); return true;
+  } catch (e) { return false; }
+}
+const posterTried = new Set();
+async function repairMessagePosters() {
+  const todo = visibleMessages().filter((m) => m.kind === 'video' && m.mediaId && !m.posterId && !posterTried.has(m.id));
+  if (!todo.length) return;
+  let fixed = false;
+  for (const m of todo) { posterTried.add(m.id); if (await ensurePoster(m, 'messages')) fixed = true; }
+  if (fixed && (S.route.name === 'home' || S.route.name === 'messages')) render();
+}
 const extOf = (t) => ({ 'video/mp4': 'mp4', 'video/webm': 'webm', 'image/png': 'png', 'image/jpeg': 'jpg' }[t] || 'bin');
 async function shareBlob(blob, filename, text) {
   try {
@@ -1465,14 +1481,25 @@ const senderOf = (m) => m.fromId === 'adult' ? { name: m.fromName || 'Grown-up',
 const toLabel = (m) => m.to === 'all' ? 'everyone' : (m.to || []).map((id) => (profileById(id) || {}).name || '?').join(', ');
 function msgMediaHTML(m) {
   if (!m.mediaId) return '';
-  return `<button class="msgmedia media k-${m.kind}" data-act="msg-view" data-id="${m.id}" aria-label="Open this ${esc(KIND_LABEL[m.kind] || 'message').toLowerCase()}">${m.kind === 'video' ? (m.posterId ? `<img alt="" data-media="${m.posterId}">` : '') + `<span class="playbadge">${icon('play', 20)}</span>` : `<img alt="" data-media="${m.mediaId}">`}</button>`;
+  return `<button class="msgmedia media k-${m.kind}" data-act="msg-view" data-id="${m.id}" aria-label="Open this ${esc(KIND_LABEL[m.kind] || 'message').toLowerCase()}">${m.kind === 'video' ? (m.posterId ? `<img alt="" data-media="${m.posterId}">` : `<video muted playsinline preload="metadata" data-media="${m.mediaId}"></video>`) + `<span class="playbadge">${icon('play', 20)}</span>` : `<img alt="" data-media="${m.mediaId}">`}</button>`;
 }
-function msgHTML(m) {
+/* Replies: a reply keeps replyTo (the first message's id) and shows under it, like a thread. */
+const parentOf = (m) => m.replyTo ? S.messages.find((x) => x.id === m.replyTo) : null;
+function threadsOf(list) {
+  const ids = new Set(list.map((m) => m.id));
+  return list.filter((m) => !m.replyTo || !ids.has(m.replyTo));
+}
+function msgHTML(m, list, nested) {
   const s = senderOf(m); const mine = m.fromId === S.profileId;
   const isNew = !mine && !(m.readBy && m.readBy[S.profileId]);
-  return `<article class="msg ${isNew ? 'new' : ''}"><div class="row">${avatar(s, 40)}<div><b>${esc(s.name)}</b> <span class="muted">to ${esc(toLabel(m))} · ${fmtDate(m.createdAt)} ${fmtTime(m.createdAt)}</span>${isNew ? ' <span class="newtag">NEW</span>' : ''}${m.status === 'pending' ? ' <span class="waittag">Waiting for a grown-up to check</span>' : ''}</div></div>
+  const replies = list ? list.filter((x) => x.replyTo === m.id).sort(byOldest) : [];
+  const orphan = !nested && !!m.replyTo && !(list || []).some((x) => x.id === m.replyTo);
+  const pa = orphan ? parentOf(m) : null;
+  return `<article class="msg ${isNew ? 'new' : ''} ${m.replyTo && !orphan ? 'reply' : ''}"><div class="row">${avatar(s, 40)}<div><b>${esc(s.name)}</b> <span class="muted">${m.replyTo && !orphan ? 'replied' : `to ${esc(toLabel(m))}`} · ${fmtDate(m.createdAt)} ${fmtTime(m.createdAt)}</span>${isNew ? ' <span class="newtag">NEW</span>' : ''}${m.status === 'pending' ? ' <span class="waittag">Waiting for a grown-up to check</span>' : ''}</div></div>
+    ${pa ? `<p class="muted" style="margin:0">Reply to ${esc(senderOf(pa).name)}</p>` : ''}
     ${m.text ? `<p class="msgtext">${esc(m.text)}</p>` : ''}${msgMediaHTML(m)}
-    <div class="row"><button class="btn ghost" data-act="msg-del" data-id="${m.id}">${icon('trash', 18)} Delete</button></div></article>`;
+    <div class="row">${list && !(m.replyTo && !orphan) ? `<button class="btn" data-act="msg-reply" data-id="${m.id}">${icon('undo', 18)} Reply</button>` : ''}<button class="btn ghost" data-act="msg-del" data-id="${m.id}">${icon('trash', 18)} Delete</button></div>
+    ${replies.length ? `<div class="replies">${replies.map((r) => msgHTML(r, null, true)).join('')}</div>` : ''}</article>`;
 }
 const showsProjects = (pr) => !pr || !pr.prefs || pr.prefs.showProjects !== false;
 const showsMessages = (pr) => !pr || !pr.prefs || pr.prefs.showMessages !== false;
@@ -1482,24 +1509,25 @@ function viewHome() {
   const tile = (act, ic, title, extra = '') => `<button class="bigtile" data-act="${act}" aria-label="${title}"><span class="bigtile-ic">${icon(ic, 56)}</span><span class="bigtile-t">${title}</span>${extra}</button>`;
   const tiles = [
     tile('go-dict', 'book', 'My Dictionary'),
+    tile('go-phrases', 'video', 'My Phrases'),
     tile('go-practice', 'star', 'Practice', unseenFeedback().filter((a) => a.feedbackMediaId).length ? `<span class="badge big" aria-label="Teacher feedback to watch">${icon('play', 22)}</span>` : ''),
     showsProjects(pr) ? tile('go-projects', 'folder', 'My projects') : ''
   ].join('');
-  const all = visibleMessages(); const shown = all.slice(0, 5);
+  const vis = visibleMessages(); const all = threadsOf(vis); const shown = all.slice(0, 5);
   const board = showsMessages(pr) ? `<section class="board" aria-label="Message board">
     <div class="board-head"><h2>${unread ? `<span class="newstar" aria-label="${unread} new">${icon('star', 30)}</span>` : ''}Message board</h2>
       <button class="btn primary" data-act="msg-new">${icon('plus')} New message</button></div>
-    <div class="msgs">${shown.length ? shown.map(msgHTML).join('') : '<p class="muted">No messages yet.</p>'}</div>
+    <div class="msgs">${shown.length ? shown.map((m) => msgHTML(m, vis)).join('') : '<p class="muted">No messages yet.</p>'}</div>
     ${all.length > shown.length ? `<button class="btn ghost" data-act="go-messages">See older messages</button>` : ''}
   </section>` : '';
   return `<div class="row hirow">${pr ? `<button class="mepic" data-act="my-photo" aria-label="Change my picture">${avatar(pr, 72)}<span class="mepic-cam">${icon('camera', 18)}</span></button>` : ''}<h1 class="hi">Hi, ${esc(pr ? pr.name : '')}!</h1></div>${a2hsBanner()}<div class="bigtiles">${tiles}</div>${board}`;
 }
 function viewMessages() {
-  const msgs = visibleMessages().slice(0, 30);
+  const vis = visibleMessages(); const msgs = threadsOf(vis).slice(0, 30);
   return `<h1>Messages</h1>
   <div class="row" style="margin:10px 0 4px"><button class="btn primary big" data-act="msg-new">${icon('plus')} New message</button></div>
   <p class="muted" style="margin:4px 0 0">A grown-up checks every message before other students see it.</p>
-  <div class="msgs">${msgs.length ? msgs.map(msgHTML).join('') : '<p class="muted">No messages yet.</p>'}</div>`;
+  <div class="msgs">${msgs.length ? msgs.map((m) => msgHTML(m, vis)).join('') : '<p class="muted">No messages yet.</p>'}</div>`;
 }
 /* ----- ready-made setups (presets). Record sound stays off in every one. ----- */
 const PRESETS = {
@@ -1548,19 +1576,27 @@ function markRead() {
   const id = S.profileId;
   for (const m of visibleMessages()) if (m.fromId !== id && !(m.readBy && m.readBy[id])) { m.readBy = Object.assign({}, m.readBy, { [id]: true }); putOne('messages', m).catch(() => {}); }
 }
+/* Who sees a reply: everyone if the first message went to everyone, otherwise the same students plus the sender. */
+function replyAudience(parent) {
+  if (parent.to === 'all') return 'all';
+  const ids = new Set([...(parent.to || []), parent.fromId]);
+  ids.delete('adult'); ids.delete(S.profileId);
+  return [...ids];
+}
 async function composeMessage(opts = {}) {
   const fromAdult = !!opts.fromAdult;
+  const parent = opts.replyTo || null;
   const others = S.profiles.filter((p) => p.id !== S.profileId);
   const d = { to: 'all', picked: new Set(), text: opts.text || '', media: opts.media || null, url: null };
   if (d.media) d.url = URL.createObjectURL(d.media.blob);
-  const el = openLayer(`<div class="sheet"><h2>${fromAdult ? 'Message from a grown-up' : 'New message'}</h2>
-    <div class="stack"><span class="lbl">To</span><div class="chips" id="mTo" role="group" aria-label="Send to"></div></div>
+  const el = openLayer(`<div class="sheet"><h2>${parent ? `Reply to ${esc(senderOf(parent).name)}` : fromAdult ? 'Message from a grown-up' : 'New message'}</h2>
+    ${parent ? (parent.text ? `<p class="msgtext" style="margin:0">“${esc(parent.text)}”</p>` : '') : `<div class="stack"><span class="lbl">To</span><div class="chips" id="mTo" role="group" aria-label="Send to"></div></div>`}
     <label class="stack"><span class="lbl">Words (optional)</span><input id="mText" class="txt" autocomplete="off" maxlength="200" value="${esc(d.text)}"></label>
     <div class="stack"><span class="lbl">Show it</span><div class="row"><button class="btn" data-m="video">${icon('video')} Video</button><button class="btn" data-m="photo">${icon('camera')} Photo</button><button class="btn" data-m="drawing">${icon('pencil')} Draw</button></div><div id="mPrev" class="stack"></div></div>
     <p class="muted" style="margin:0">${fromAdult ? 'Grown-up messages show right away.' : 'A grown-up checks it before others see it.'}</p>
     <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-m="no">Cancel</button><button class="btn primary" data-m="send">${icon('check')} Send</button></div></div>`);
   const paint = () => {
-    $('#mTo', el).innerHTML = `<button class="chip ${d.to === 'all' ? 'on' : ''}" data-to="all" aria-pressed="${d.to === 'all'}">Everyone</button>` + others.map((p) => { const on = d.to !== 'all' && d.picked.has(p.id); return `<button class="chip ${on ? 'on' : ''}" data-to="${p.id}" aria-pressed="${on}">${esc(p.name)}</button>`; }).join('');
+    if ($('#mTo', el)) $('#mTo', el).innerHTML = `<button class="chip ${d.to === 'all' ? 'on' : ''}" data-to="all" aria-pressed="${d.to === 'all'}">Everyone</button>` + others.map((p) => { const on = d.to !== 'all' && d.picked.has(p.id); return `<button class="chip ${on ? 'on' : ''}" data-to="${p.id}" aria-pressed="${on}">${esc(p.name)}</button>`; }).join('');
     $('#mPrev', el).innerHTML = d.media ? `<div class="bigcard" style="max-width:300px"><div class="media k-${d.media.kind}">${d.media.kind === 'video' ? `<video src="${d.url}" controls playsinline></video>` : `<img alt="" src="${d.url}">`}</div></div><button class="btn ghost" data-m="clear">Remove</button>` : '';
   };
   paint();
@@ -1582,11 +1618,13 @@ async function composeMessage(opts = {}) {
       if (!text && !d.media) return toast('Add words, a video, a photo or a drawing first.');
       b.disabled = true;
       try {
-        const msg = { id: uid(), fromId: fromAdult ? 'adult' : S.profileId, fromName: fromAdult ? (S.settings.adultName || 'Grown-up') : (me() || {}).name, to: d.to === 'all' ? 'all' : [...d.picked], text, kind: d.media ? d.media.kind : null, mediaId: null, posterId: null, status: fromAdult ? 'approved' : 'pending', createdAt: now(), readBy: {} };
+        const msg = { id: uid(), fromId: fromAdult ? 'adult' : S.profileId, fromName: fromAdult ? (S.settings.adultName || 'Grown-up') : (me() || {}).name, to: parent ? replyAudience(parent) : d.to === 'all' ? 'all' : [...d.picked], text, kind: d.media ? d.media.kind : null, mediaId: null, posterId: null, status: fromAdult ? 'approved' : 'pending', createdAt: now(), readBy: {} };
+        if (parent) msg.replyTo = parent.id;
+        if (d.media && d.media.kind === 'video' && !(d.media.poster instanceof Blob)) d.media.poster = await posterFromVideo(d.media.blob);
         if (d.media) { msg.mediaId = await putMedia(d.media.blob); if (d.media.poster instanceof Blob) msg.posterId = await putMedia(d.media.poster); }
         await putOne('messages', msg); S.messages.push(msg);
         finish(); celebrate(fromAdult ? 'Sent!' : 'Sent! A grown-up will check it.');
-        if (S.route.name === 'home') render();
+        if (S.route.name === 'home' || S.route.name === 'messages') render();
       } catch (err) { b.disabled = false; toast('Could not send. ' + saveWhy(err)); }
     }
   });
@@ -1599,7 +1637,7 @@ function phraseCardHTML(ph) {
 }
 function viewPhrases() {
   const list = S.phrases.slice().sort(byNewest);
-  return `<div class="row spread"><div><h1>My phrases</h1><div class="muted">Record short signed phrases and messages.</div></div><button class="btn primary big" data-act="new-phrase">${icon('plus')} New phrase</button></div>
+  return `<div class="row spread"><div><h1>My Phrases</h1><div class="muted">Record short signed phrases and messages.</div></div><button class="btn primary big" data-act="new-phrase">${icon('plus')} New phrase</button></div>
   <div class="grid">${list.length ? list.map(phraseCardHTML).join('') : `<div class="empty panel" style="grid-column:1/-1"><h2>No phrases yet</h2><p class="muted">Type what you want to say, then record yourself signing it.</p><button class="btn primary big" data-act="new-phrase">${icon('plus')} Make my first phrase</button></div>`}</div>`;
 }
 function newPhrase() {
@@ -1634,7 +1672,7 @@ function viewPhrase() {
   const ph = S.phrases.find((x) => x.id === S.route.id);
   if (!ph) { S.route = { name: 'phrases' }; return viewPhrases(); }
   const known = [...new Set(ph.text.toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean))].map((t) => S.words.find((w) => w.word.trim().toLowerCase() === t)).filter(Boolean);
-  return `<div class="row"><button class="iconbtn" data-act="go-phrases" aria-label="Back to my phrases">${icon('back')}</button><span class="muted">${fmtDate(ph.createdAt)}</span></div>
+  return `<div class="row"><button class="iconbtn" data-act="go-phrases" aria-label="Back to My Phrases">${icon('back')}</button><span class="muted">${fmtDate(ph.createdAt)}</span></div>
   <div class="split"><div class="bigcard vwrap"><div class="media k-${ph.kind}">${mediaInner(phraseMedia(ph), true, ph.text, true)}</div>${ph.kind === 'video' ? vctlHTML() : ''}<div class="cw" style="font-size:2rem">${esc(ph.text)}</div></div>
   <div class="stack">
     ${ph.refId ? `<div class="refimg"><img alt="Picture for this phrase" data-media="${ph.refId}"></div>` : ''}
@@ -1884,7 +1922,7 @@ function viewReview() {
   const pendMsgs = S.messages.filter((m) => m.status === 'pending').sort(byOldest);
   const pendAtt = ((S.review && S.review.attempts) || []).filter((a) => a.toTeacher && a.status === 'new' && a.mediaId).sort(byOldest);
   const who = (id) => profileById(id) || { name: '?', color: '#4E5565' };
-  const msgItem = (m) => { const s = senderOf(m); return `<article class="msg"><div class="row">${avatar(s, 40)}<div><b>${esc(s.name)}</b> <span class="muted">to ${esc(toLabel(m))} · ${fmtDate(m.createdAt)} ${fmtTime(m.createdAt)}</span></div></div>
+  const msgItem = (m) => { const s = senderOf(m); const pa = parentOf(m); return `<article class="msg"><div class="row">${avatar(s, 40)}<div><b>${esc(s.name)}</b> <span class="muted">${pa ? `reply to ${esc(senderOf(pa).name)} · ` : ''}to ${esc(toLabel(m))} · ${fmtDate(m.createdAt)} ${fmtTime(m.createdAt)}</span></div></div>
     ${m.text ? `<p class="msgtext">${esc(m.text)}</p>` : ''}${m.mediaId ? `<div class="media k-${m.kind} rvmedia">${m.kind === 'video' ? `<video controls playsinline data-media="${m.mediaId}" ${m.posterId ? `data-poster="${m.posterId}"` : ''}></video>` : `<img alt="" data-media="${m.mediaId}">`}</div>` : ''}
     <div class="row"><button class="btn blue" data-act="rv-msg-ok" data-id="${m.id}">${icon('check')} Approve</button><button class="btn danger" data-act="rv-msg-del" data-id="${m.id}">${icon('trash')} Delete</button></div></article>`; };
   const attItem = (a) => { const s = who(a.profileId); return `<article class="msg"><div class="row">${avatar(s, 40)}<div><b>${esc(s.name)}</b> <span class="muted">practiced “${esc(a.label || '')}” · ${fmtDate(a.at)}</span></div></div>
@@ -1904,7 +1942,7 @@ document.addEventListener('click', async (e) => {
   const phr = () => S.phrases.find((x) => x.id === S.route.id);
   switch (a) {
     case 'go-home': go({ name: 'home' }); break;
-    case 'go-phrases': S.dictMode = 'phrases'; go({ name: 'dict' }); break;
+    case 'go-phrases': go({ name: 'phrases' }); break;
     case 'go-practice': go({ name: 'practice' }); break;
     case 'grown-enter':
     case 'go-review': if (await adult()) { S.grown = true; S.review = { attempts: await getAll('attempts') }; go({ name: 'review' }); } break;
@@ -1958,6 +1996,7 @@ document.addEventListener('click', async (e) => {
     case 'del-student': await deleteStudent(b.dataset.id); break;
     case 'year-reset': await yearReset(); break;
     case 'msg-new': composeMessage(); break;
+    case 'msg-reply': { const m = S.messages.find((x) => x.id === b.dataset.id); if (m) composeMessage({ replyTo: m }); break; }
     case 'msg-adult': if (await adult()) composeMessage({ fromAdult: true }); break;
     case 'msg-view': {
       const m = S.messages.find((x) => x.id === b.dataset.id); if (!m || !m.mediaId) return;
@@ -1977,7 +2016,7 @@ document.addEventListener('click', async (e) => {
       if (!(await confirmBox('Delete this message?', '', 'Delete', true))) return;
       await deleteMedia(m.mediaId); await deleteMedia(m.posterId); await delOne('messages', m.id); S.messages = S.messages.filter((x) => x.id !== m.id); render(); break;
     }
-    case 'rv-msg-ok': { const m = S.messages.find((x) => x.id === b.dataset.id); if (!m) return; m.status = 'approved'; m.approvedAt = now(); await putOne('messages', m); toast('Approved. Others can see it now.'); render(); break; }
+    case 'rv-msg-ok': { const m = S.messages.find((x) => x.id === b.dataset.id); if (!m) return; m.status = 'approved'; m.approvedAt = now(); await ensurePoster(m, 'messages'); await putOne('messages', m); toast('Approved. Others can see it now.'); render(); break; }
     case 'rv-msg-del': {
       const m = S.messages.find((x) => x.id === b.dataset.id); if (!m) return;
       if (!(await confirmBox('Delete this message?', 'It will not be shown to anyone.', 'Delete', true))) return;
