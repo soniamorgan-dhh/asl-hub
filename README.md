@@ -70,3 +70,9 @@ Never commit student names, videos, backups or other student information. Test d
 - **One teacher picture everywhere** (Teacher button, Teacher Portal logo and button, Grown-up tools).
 - **Soft banner** of the five signers (background removed) across the top of the Teacher Portal. Removed from the opening screen.
 - **Message board** on the student's main page, with a twinkling star for new messages, instead of a Messages tile.
+
+## v3.14 (Dec 2026, test copy): the teacher's edits
+- **Message videos show on the board.** A short video message used to have no still picture, so the board showed an empty box. The camera now takes the still picture after about 1 second, and the app makes one from the video if it is still missing (when sending, when a grown-up approves, and for older messages already on the board).
+- **Replies:** each message on the board has a Reply button. Replies show under the message, like a thread. A grown-up checks replies before others see them, the same as messages.
+- **Make a new word** button on the word page, so a student can go straight to the next word after saving.
+- **My Phrases** has its own button on the main page (four buttons now, a little smaller). The Words / Phrases switch is gone from My Dictionary.
