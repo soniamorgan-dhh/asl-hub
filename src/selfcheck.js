@@ -3,7 +3,7 @@
  * The report holds no names or student data, so it is safe to paste back to Claude. */
 import { DB_VERSION, getMeta, openDB } from './db.js';
 
-export const APP_VERSION = '3.14.0 (message videos, replies, My Phrases, new word button)';
+export const APP_VERSION = '3.15.0 (Memory match game)';
 const TEST_DB = 'asl-hub-selfcheck';
 
 const ok = (detail) => ({ status: 'pass', detail });

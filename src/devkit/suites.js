@@ -315,6 +315,36 @@ export const SUITES = [
     });
   } },
 
+  { id: 'memory', name: 'Memory match game', run: async (t, d) => {
+    await pickA(d);
+    await t.step('Practice has a Memory match tile', async () => { await d.tap('Practice'); await d.button(/^Memory match/); });
+    await t.step('It starts with 2 pairs (4 face-down cards)', async () => {
+      await d.tap(/^Memory match/);
+      const sel = await d.el('#pCount'); sel.value = '2'; sel.dispatchEvent(new d.win.Event('change', { bubbles: true }));
+      await d.tap(/^Start/);
+      await d.waitFor(() => d.$$('.mcard').length === 4, 'the cards');
+      expect(!d.$('.mcard.up'), 'A card started face up');
+    });
+    await t.step('Tapping a card turns it over', async () => { await d.tap(d.$$('.mcard')[0]); expect(!!d.$('.mcard.up'), 'The card did not turn over'); });
+    await t.step('Finding both pairs says All done', async () => {
+      const cards = () => d.$$('.mcard');
+      for (let guard = 0; guard < 12 && d.$$('.mcard.match').length < 4; guard++) {
+        const up = cards().filter((c) => c.classList.contains('up') && !c.classList.contains('match'));
+        const first = up[0] || cards().find((c) => !c.classList.contains('match'));
+        if (!up.length) await d.tap(first);
+        const rest = cards().filter((c) => c !== first && !c.classList.contains('match'));
+        for (const c of rest) {
+          await d.tap(c); await sleep(150);
+          if (c.classList.contains('match')) break;
+          await d.waitFor(() => !first.classList.contains('up'), 'the cards to turn back', 4000);
+          await d.tap(first);
+        }
+      }
+      await d.text('All done!', 5000); await d.text('You found all 2 pairs.');
+      await d.tap('Finish');
+    });
+  } },
+
   { id: 'projects', name: 'My projects: one-tap reorder and silent slideshow', run: async (t, d) => {
     await pickA(d);
     await d.tap('My projects');

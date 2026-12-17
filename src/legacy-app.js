@@ -81,12 +81,12 @@ const DEFAULTS = {
   studentName: '', adultName: '', pin: '',
   textSize: 'normal', highContrast: false, reduceMotion: false,
   celebrate: 'flash', countdown: 3, flashCue: true, recordSound: false, videoLength: 5,
-  mirrorPreview: true, captions: true, wordCase: 'lower', hand: 'right', lastBackup: null, phraseLength: 20, practicePic: true, practicePrint: true, practiceCount: 5, hidePrint: false
+  mirrorPreview: true, captions: true, wordCase: 'lower', hand: 'right', lastBackup: null, phraseLength: 20, practicePic: true, practicePrint: true, practiceCount: 5, memoryPairs: 4, hidePrint: false
 };
-const PROFILE_KEYS = ['textSize', 'highContrast', 'reduceMotion', 'celebrate', 'countdown', 'flashCue', 'recordSound', 'videoLength', 'phraseLength', 'mirrorPreview', 'captions', 'wordCase', 'hand', 'practicePic', 'practicePrint', 'practiceCount', 'hidePrint'];
+const PROFILE_KEYS = ['textSize', 'highContrast', 'reduceMotion', 'celebrate', 'countdown', 'flashCue', 'recordSound', 'videoLength', 'phraseLength', 'mirrorPreview', 'captions', 'wordCase', 'hand', 'practicePic', 'practicePrint', 'practiceCount', 'memoryPairs', 'hidePrint'];
 const PCOLORS = ['#2B4C9B', '#19706E', '#7A3B74', '#A3243B', '#1B7350', '#8A5A00', '#4B3F9E', '#9C3D5A'];
 const STORES = ['words', 'media', 'projects', 'slt', 'kv', 'profiles', 'phrases', 'messages', 'attempts'];
-const NUMERIC = new Set(['countdown', 'videoLength', 'phraseLength', 'practiceCount']);
+const NUMERIC = new Set(['countdown', 'videoLength', 'phraseLength', 'practiceCount', 'memoryPairs']);
 
 /* ---------- storage (IndexedDB, works offline) ---------- */
 const db = () => openDB();
@@ -1708,7 +1708,7 @@ function viewPractice() {
     ${a.feedbackMediaId ? `<button class="btn ${a.fbSeen === false ? 'primary' : ''}" data-act="fb-play" data-id="${a.id}" aria-label="Watch my teacher: ${esc(a.label || 'Practice')}">${icon('play', 20)} Watch</button>` : `<span class="${a.status === 'checked' ? 'ok' : 'muted'}">${a.status === 'checked' ? icon('check', 20) : ''}</span>`}</div>`;
   const tile = (act, ic, title, sub, on) => `<button class="ptile" data-act="${act}" ${on ? '' : 'disabled'}><span style="color:var(--blue)">${icon(ic, 30)}</span><h3>${title}</h3><span class="muted">${sub}</span></button>`;
   return `<h1>Practice</h1><p class="muted">Practice the signs you made. Everything stays on this device.</p>
-  <div class="ptiles">${nFocus ? tile('game-focus', 'star', 'This week', `Sign my ${nFocus} This week word${nFocus === 1 ? '' : 's'}.`, true) : ''}${tile('game-sign', 'video', 'Sign it back', n ? 'See the word, sign it, and compare with my sign.' : 'Make a word with a sign first.', n > 0)}${tile('game-which', 'search', 'Which word?', n >= 2 ? 'Watch a sign and pick the word.' : 'Needs 2 words with signs.', n >= 2)}${tile('game-phrase', 'play', 'My phrases', S.phrases.length ? 'Sign my phrases back.' : 'Make a phrase first.', S.phrases.length > 0)}</div>
+  <div class="ptiles">${nFocus ? tile('game-focus', 'star', 'This week', `Sign my ${nFocus} This week word${nFocus === 1 ? '' : 's'}.`, true) : ''}${tile('game-sign', 'video', 'Sign it back', n ? 'See the word, sign it, and compare with my sign.' : 'Make a word with a sign first.', n > 0)}${tile('game-which', 'search', 'Which word?', n >= 2 ? 'Watch a sign and pick the word.' : 'Needs 2 words with signs.', n >= 2)}${tile('game-memory', 'flip', 'Memory match', memoryPool({ pic: true, print: !S.settings.hidePrint }).length >= 2 ? 'Flip cards to find each sign and its picture.' : 'Needs 2 words with signs.', memoryPool({ pic: true, print: !S.settings.hidePrint }).length >= 2)}${tile('game-phrase', 'play', 'My phrases', S.phrases.length ? 'Sign my phrases back.' : 'Make a phrase first.', S.phrases.length > 0)}</div>
   <div class="cols2" style="margin-top:18px"><div class="panel"><h2>This week</h2><div class="stats"><div class="stat"><span>Tries</span><b>${wkA.length}</b></div><div class="stat"><span>Got it</span><b>${gotN}</b></div></div></div>
   <div class="panel"><h2>From my teacher</h2>${fb.length ? fb.map(fbRow).join('') : '<p class="muted" style="margin:6px 0">Send a practice recording to your teacher to get feedback.</p>'}</div></div>
 `;
@@ -1788,11 +1788,11 @@ async function setPicture(target, store, blob) {
 /* ----- practice setup (print / picture choices) ----- */
 function practiceSetup(kind) {
   const st = S.settings;
-  const titles = { sign: 'Sign it back', which: 'Which word?', phrase: 'My phrases' };
+  const titles = { sign: 'Sign it back', which: 'Which word?', phrase: 'My phrases', memory: 'Memory match' };
   const el = openLayer(`<div class="sheet"><h2>${titles[kind]}</h2>
     <label class="setrow"><span><b>Show the picture</b><small>Flash card picture for each card.</small></span><input type="checkbox" class="sw" id="pPic" ${st.practicePic ? 'checked' : ''}></label>
     <label class="setrow"><span><b>Show the written word</b><small>Turn off for students who cannot read print yet.</small></span><input type="checkbox" class="sw" id="pPrint" ${st.practicePrint && !st.hidePrint ? 'checked' : ''}></label>
-    <label class="setrow"><span><b>How many cards</b></span><select id="pCount" class="sel">${[3, 5, 8, 10].map((n) => `<option ${+st.practiceCount === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    ${kind === 'memory' ? `<label class="setrow"><span><b>How many pairs</b><small>Each pair is a sign and its picture.</small></span><select id="pCount" class="sel">${[2, 3, 4, 6].map((n) => `<option ${(+st.memoryPairs || 4) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : `<label class="setrow"><span><b>How many cards</b></span><select id="pCount" class="sel">${[3, 5, 8, 10].map((n) => `<option ${+st.practiceCount === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}
     <div id="pWarn" class="hint" hidden></div>
     <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-m="no">Cancel</button><button class="btn primary big" data-m="go">${icon('play')} Start</button></div></div>`);
   const read = () => ({ pic: $('#pPic', el).checked, print: $('#pPrint', el).checked, count: +$('#pCount', el).value });
@@ -1801,6 +1801,7 @@ function practiceSetup(kind) {
     if (!o.pic && !o.print) msg = 'Turn on the picture or the written word.';
     else if (kind === 'which' && !o.print) { const n = S.words.filter((x) => coverOf(x) && x.refId).length; if (n < 2) msg = 'With the written word off, at least 2 words need a picture and a sign. Open a word to add its picture, or turn the written word on.'; }
     else if (kind === 'sign' && !signed().length) msg = 'Make a word with a sign first.';
+    else if (kind === 'memory' && memoryPool(o).length < 2) msg = o.print ? 'Memory match needs at least 2 words with a sign.' : 'With the written word off, at least 2 words need a picture and a sign. Open a word to add its picture, or turn the written word on.';
     w.hidden = !msg; w.textContent = msg; $('[data-m="go"]', el).disabled = !!msg;
   };
   check();
@@ -1810,7 +1811,8 @@ function practiceSetup(kind) {
     if (b.dataset.m === 'no') return closeLayer(el);
     if (b.dataset.m !== 'go' || b.disabled) return;
     const o = read(); closeLayer(el);
-    S.settings.practicePic = o.pic; S.settings.practicePrint = o.print; S.settings.practiceCount = o.count; saveSettings();
+    S.settings.practicePic = o.pic; S.settings.practicePrint = o.print; if (kind === 'memory') S.settings.memoryPairs = o.count; else S.settings.practiceCount = o.count; saveSettings();
+    if (kind === 'memory') { const w = shuffle(memoryPool(o)).sort((a, c) => lastTry(a.id) - lastTry(c.id)).slice(0, o.count); if (w.length >= 2) openMemory(w, o); }
     if (kind === 'sign') { const w = pickPractice(o.count); if (w.length) openSignBack(w.map((x) => ({ word: x })), 'Sign it back', o); }
     if (kind === 'which') { const pool = S.words.filter((x) => coverOf(x) && (o.print || x.refId)); const w = shuffle(pool).sort((a, c) => lastTry(a.id) - lastTry(c.id)).slice(0, o.count); if (w.length && S.words.filter((x) => o.print || x.refId).length >= 2) openWhichWord(w, 'Which word?', o); }
     if (kind === 'phrase') { const p = shuffle(S.phrases).slice(0, o.count); if (p.length) openSignBack(p.map((x) => ({ phrase: x })), 'My phrases', o); }
@@ -1907,6 +1909,57 @@ function openWhichWord(words, title, opts = { pic: true, print: true }) {
     } else { first = false; b.classList.add('wrong'); b.disabled = true; toast('Not that one. Try again.'); }
   });
   round();
+}
+
+/* ----- Memory match: flip two cards to find a sign and its picture (or written word). Uses the student's own words. No timer, no score. ----- */
+const memoryPartner = (w, o) => (o.pic && w.refId && w.refId !== (coverOf(w) || {}).mediaId ? 'pic' : o.print ? 'word' : null);
+function memoryPool(o) { return S.words.filter((w) => coverOf(w) && memoryPartner(w, o)); }
+function openMemory(words, opts = { pic: true, print: true }) {
+  let open = [], found = 0, busy = false;
+  const cards = shuffle(words.flatMap((w) => [{ w, side: 'sign' }, { w, side: memoryPartner(w, opts) }])).map((c, i) => Object.assign(c, { i, done: false }));
+  const el = openLayer(`<div class="player gplay"><div class="camtop"><h2>Memory match</h2><button class="btn" data-p="close">${icon('x')} Close</button></div><div class="gstage" id="gst"></div></div>`, 'full');
+  const st = $('#gst', el);
+  const face = (c) => {
+    if (c.side === 'sign') { const v = coverOf(c.w); return `<div class="media k-${v.kind}">${v.kind === 'video' ? `<video muted loop playsinline data-media="${v.mediaId}" ${v.posterId ? `data-poster="${v.posterId}"` : ''}></video>` : `<img alt="" data-media="${v.mediaId}">`}</div>`; }
+    if (c.side === 'pic') return `<div class="media k-photo"><img alt="" data-media="${c.w.refId}"></div>`;
+    return `<div class="mword">${esc(fmtWord(c.w.word))}</div>`;
+  };
+  const kindLabel = (c) => (c.side === 'sign' ? 'sign' : c.side === 'pic' ? 'picture' : 'word');
+  st.innerHTML = `<div class="gprog" id="mprog"></div><div class="mgrid n${cards.length}">${cards.map((c) => `<button class="mcard" data-g="flip" data-i="${c.i}" aria-label="Card ${c.i + 1}, face down"><span class="mback" aria-hidden="true">${handLogo(44)}</span><span class="mfront">${face(c)}</span></button>`).join('')}</div>`;
+  hydrate(st);
+  const btn = (c) => $(`.mcard[data-i="${c.i}"]`, st);
+  const prog = () => { $('#mprog', el).textContent = found === words.length ? 'All pairs found!' : `${found} of ${words.length} pairs found`; };
+  const show = (c, up) => {
+    const b = btn(c); b.classList.toggle('up', up); b.setAttribute('aria-label', up ? `Card ${c.i + 1}: ${kindLabel(c)}${c.side === 'word' ? ' ' + fmtWord(c.w.word) : ''}` : `Card ${c.i + 1}, face down`);
+    const v = $('video', b); if (v) { if (up) { v.muted = true; v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); }
+  };
+  function summary() {
+    setTimeout(() => {
+      st.innerHTML = `<div class="gsummary"><span style="color:var(--orange)">${icon('star', 72)}</span><h2>All done!</h2><p style="margin:0;font-size:1.2rem">You found all ${words.length} pairs.</p><div class="row"><button class="btn" data-g="again">${icon('flip')} Play again</button><button class="btn primary big" data-p="close">Finish</button></div></div>`;
+      celebrate('Great matching!');
+    }, 900);
+  }
+  el.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-p],[data-g]'); if (!b) return;
+    if (b.dataset.p === 'close') { $$('video', el).forEach((v) => v.pause()); closeLayer(el); render(); return; }
+    if (b.dataset.g === 'again') { closeLayer(el); openMemory(shuffle(words), opts); return; }
+    if (b.dataset.g !== 'flip' || busy) return;
+    const c = cards[+b.dataset.i]; if (c.done || open.includes(c)) return;
+    show(c, true); open.push(c);
+    if (open.length < 2) return;
+    const [a, d] = open; open = [];
+    if (a.w.id === d.w.id) {
+      a.done = d.done = true; found++;
+      for (const x of [a, d]) btn(x).classList.add('match');
+      prog();
+      try { await logAttempt({ wordId: a.w.id, result: 'got', label: fmtWord(a.w.word) }); } catch (err) { /* keep playing */ }
+      if (found === words.length) summary();
+    } else {
+      busy = true;
+      setTimeout(() => { show(a, false); show(d, false); busy = false; }, 1600);
+    }
+  });
+  prog();
 }
 
 /* ----- grown-up review ----- */
@@ -2087,6 +2140,7 @@ document.addEventListener('click', async (e) => {
     }
     case 'game-sign': practiceSetup('sign'); break;
     case 'game-which': practiceSetup('which'); break;
+    case 'game-memory': practiceSetup('memory'); break;
     case 'game-phrase': practiceSetup('phrase'); break;
     case 'draft-pic': { const blob = await pickPicture((S.draft && S.draft.word || '').trim() || 'picture'); if (blob && S.draft) { const small = await downscale(blob, 1000); if (S.draft.ref) URL.revokeObjectURL(S.draft.ref.url); S.draft.ref = { blob: small, url: URL.createObjectURL(small) }; render(); } break; }
     case 'draft-shows': if (S.draft) { S.draft.cardShows = b.dataset.v; render(); } break;

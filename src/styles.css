@@ -524,3 +524,17 @@ details.adult summary .teacherpic{margin-right:4px}
 /* soft banner of signers across the top of every Teacher Portal page */
 .teacherbanner{display:flex;justify-content:center;margin:-6px 0 14px;pointer-events:none}
 .teacherbanner img{width:auto;max-width:92%;height:150px;object-fit:contain;opacity:.35}
+/* Memory match (v3.15) */
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(820px,100%)}
+.mgrid.n4,.mgrid.n6{grid-template-columns:repeat(3,minmax(0,1fr))}.mgrid.n4{width:min(620px,100%)}
+@media (max-width:620px){.mgrid,.mgrid.n6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mcard{position:relative;aspect-ratio:4/3;padding:0;border-radius:16px;border:3px solid var(--blue);background:var(--blue);overflow:hidden;transition:transform .25s}
+.mcard:active{transform:scale(.97)}
+.mback{position:absolute;inset:0;display:grid;place-items:center;color:#FFFFFF;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.22),transparent 60%)}
+.mfront{position:absolute;inset:0;display:none;background:var(--card)}
+.mcard.up{background:var(--card);border-color:var(--ink)}
+.mcard.up .mback{display:none}.mcard.up .mfront{display:block}
+.mfront .media{width:100%;height:100%;border:0;border-radius:0}.mfront video,.mfront img{width:100%;height:100%;object-fit:contain;background:var(--card)}
+.mword{height:100%;display:grid;place-items:center;font-family:var(--display);font-weight:600;font-size:clamp(1.4rem,3.5vw,2.2rem);padding:8px;overflow-wrap:anywhere;text-align:center}
+.mcard.match{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.mcard.match::after{content:'✓';position:absolute;top:6px;right:8px;width:30px;height:30px;border-radius:50%;background:var(--green);color:#FFFFFF;font-weight:800;display:grid;place-items:center}

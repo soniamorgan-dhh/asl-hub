@@ -76,3 +76,8 @@ Never commit student names, videos, backups or other student information. Test d
 - **Replies:** each message on the board has a Reply button. Replies show under the message, like a thread. A grown-up checks replies before others see them, the same as messages.
 - **Make a new word** button on the word page, so a student can go straight to the next word after saving.
 - **My Phrases** has its own button on the main page (four buttons now, a little smaller). The Words / Phrases switch is gone from My Dictionary.
+
+## v3.15 (Dec 2026, test copy): Memory match
+- **Memory match** on Practice: flip two cards to find a sign and its picture. With the written word on, a word without a picture pairs with its written word. 2, 3, 4 or 6 pairs. No timer and no score.
+- Each pair found counts as a practice try on Practice ("This week").
+- The Dev Kit has a `memory` check.
