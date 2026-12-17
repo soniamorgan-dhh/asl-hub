@@ -81,3 +81,8 @@ Never commit student names, videos, backups or other student information. Test d
 - **Memory match** on Practice: flip two cards to find a sign and its picture. With the written word on, a word without a picture pairs with its written word. 2, 3, 4 or 6 pairs. No timer and no score.
 - Each pair found counts as a practice try on Practice ("This week").
 - The Dev Kit has a `memory` check.
+
+## v3.16 (Dec 2026, test copy): Print for family
+- **For families** panel in Manage: **Print for family** next to each student prints one page of their This week words (or their newest words if none are starred): the picture, the word, a small still of the student's own sign, an optional note to the family, and space for the family to write back.
+- Nothing is sent anywhere. The page is only printed, like the IEP summary.
+- The Dev Kit has a `homecard` check.

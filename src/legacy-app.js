@@ -1563,6 +1563,7 @@ function viewManage() {
   <div class="setgrid">
     <section class="stack">${studentsPanelHTML()}
       <div class="panel"><h2>Message board</h2><p class="muted" style="margin:6px 0">Post a message that every student sees right away.</p><button class="btn" data-act="msg-adult">${icon('plus')} Message as grown-up</button></div>
+      ${homeCardPanelHTML()}
     </section>
     <section class="stack">
       <div class="panel"><h2>Setup for each student</h2><p class="muted" style="margin:6px 0">Pick a ready-made setup, or turn My projects and Messages on and off yourself. Record sound stays off. Nothing is deleted.</p>
@@ -1962,6 +1963,52 @@ function openMemory(words, opts = { pic: true, print: true }) {
   prog();
 }
 
+/* ----- Family sign page (v3.16): one printed page of a student's This week words, so families know which signs to practice. ----- */
+function homeCardPanelHTML() {
+  return `<div class="panel"><h2>For families</h2><p class="muted" style="margin:6px 0">Print a page of a student's This week words to send to their family. Families see each picture and word, and can ask to see the sign.</p>
+    ${S.profiles.map((p) => `<div class="setrow"><span class="row">${avatar(p, 32)}<b>${esc(p.name)}</b></span><button class="btn" data-act="home-card" data-id="${p.id}">${icon('print', 18)} Print for family</button></div>`).join('')}</div>`;
+}
+async function homeCardWords(pid) {
+  const all = (await getAll('words')).filter((w) => w.profileId === pid && !w.hidden);
+  const focus = all.filter((w) => w.focus);
+  if (focus.length) return { words: focus.slice(0, 9), which: 'week' };
+  return { words: all.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 6), which: 'newest' };
+}
+function homeCardHTML(pr, words, note) {
+  const card = (w) => { const v = coverOf(w); const still = v ? (v.kind === 'video' ? v.posterId : v.mediaId) : null; const pic = w.refId || still;
+    return `<div class="hcard"><div class="hpic">${pic ? `<img alt="" data-media="${pic}">` : ''}</div><div class="hword">${esc(w.word)}</div>${still && still !== pic ? `<div class="hsign"><img alt="" data-media="${still}"><span>My sign</span></div>` : ''}</div>`; };
+  return `<div class="hhead"><div><h1>Signs to practice at home</h1><p><b>${esc(pr.name)}</b> · ${esc(new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }))}</p></div></div>
+    <p class="hask">Ask me to show you each sign. Then try it together!</p>
+    <div class="hgrid">${words.map(card).join('')}</div>
+    ${note ? `<div class="hnote"><b>Note from my teacher</b><p>${esc(note)}</p></div>` : ''}
+    <div class="hback"><b>Family: write or draw how practice went</b><div class="hlines"></div></div>
+    <p class="hfoot">From My ASL Hub</p>`;
+}
+async function openHomeCard(pid) {
+  if (!(await adult())) return;
+  const pr = profileById(pid); if (!pr) return;
+  const { words, which } = await homeCardWords(pid);
+  if (!words.length) return toast(`${pr.name} has no words yet.`);
+  const el = openLayer(`<div class="sheet wide"><h2>Print for family: ${esc(pr.name)}</h2>
+    <p class="muted" style="margin:0">${which === 'week' ? `This week words (${words.length}).` : `No This week words yet, so this shows the ${words.length} newest words. Star words on a word page to choose them.`}</p>
+    <label class="stack"><span class="lbl">Note to the family (optional)</span><input id="hcNote" class="txt" maxlength="160" autocomplete="off" placeholder="For example: We are learning food signs this week."></label>
+    <div id="hcPrev" class="homecard hcprev"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-hc="no">Close</button><button class="btn primary big" data-hc="print">${icon('print')} Print</button></div></div>`);
+  const prev = $('#hcPrev', el);
+  const paint = () => { prev.innerHTML = homeCardHTML(pr, words, $('#hcNote', el).value.trim()); hydrate(prev); };
+  paint();
+  el.addEventListener('input', (e) => { if (e.target.id === 'hcNote') paint(); });
+  el.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-hc]'); if (!b) return;
+    if (b.dataset.hc === 'no') return closeLayer(el);
+    let box = $('#print'); if (box) box.remove();
+    box = document.createElement('div'); box.id = 'print'; box.className = 'homecard'; box.innerHTML = homeCardHTML(pr, words, $('#hcNote', el).value.trim()); document.body.appendChild(box);
+    await hydrate(box);
+    await Promise.all($$('img', box).map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
+    try { window.print(); } catch (err) { toast('Printing is not available here.'); }
+  });
+}
+
 /* ----- grown-up review ----- */
 /* ----- signed teacher feedback: a short video the student watches on Practice ----- */
 const FB_SECONDS = 8;
@@ -2141,6 +2188,7 @@ document.addEventListener('click', async (e) => {
     case 'game-sign': practiceSetup('sign'); break;
     case 'game-which': practiceSetup('which'); break;
     case 'game-memory': practiceSetup('memory'); break;
+    case 'home-card': openHomeCard(b.dataset.id); break;
     case 'game-phrase': practiceSetup('phrase'); break;
     case 'draft-pic': { const blob = await pickPicture((S.draft && S.draft.word || '').trim() || 'picture'); if (blob && S.draft) { const small = await downscale(blob, 1000); if (S.draft.ref) URL.revokeObjectURL(S.draft.ref.url); S.draft.ref = { blob: small, url: URL.createObjectURL(small) }; render(); } break; }
     case 'draft-shows': if (S.draft) { S.draft.cardShows = b.dataset.v; render(); } break;

@@ -345,6 +345,22 @@ export const SUITES = [
     });
   } },
 
+  { id: 'homecard', name: 'Print for family (sign page)', run: async (t, d) => {
+    await pickA(d);
+    await unlock(d);
+    await d.tap(/^Manage/);
+    await t.step('Manage has a For families panel', async () => { await d.text('For families'); expect(d.$$('[data-act="home-card"]').length > 0, 'No Print for family buttons'); });
+    await t.step('Print for family opens a preview of the page', async () => {
+      await d.tap(d.$('[data-act="home-card"]'));
+      await d.el('#hcPrev .hcard'); await d.text('Signs to practice at home');
+    });
+    await t.step('The family note shows on the page', async () => {
+      await d.fill('#hcNote', 'Practice at dinner.');
+      await d.waitFor(() => d.$('#hcPrev .hnote') && d.$('#hcPrev .hnote').innerText.includes('Practice at dinner.'), 'the note');
+      await d.tap(/^Close$/);
+    });
+  } },
+
   { id: 'projects', name: 'My projects: one-tap reorder and silent slideshow', run: async (t, d) => {
     await pickA(d);
     await d.tap('My projects');

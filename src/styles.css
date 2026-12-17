@@ -538,3 +538,27 @@ details.adult summary .teacherpic{margin-right:4px}
 .mword{height:100%;display:grid;place-items:center;font-family:var(--display);font-weight:600;font-size:clamp(1.4rem,3.5vw,2.2rem);padding:8px;overflow-wrap:anywhere;text-align:center}
 .mcard.match{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
 .mcard.match::after{content:'✓';position:absolute;top:6px;right:8px;width:30px;height:30px;border-radius:50%;background:var(--green);color:#FFFFFF;font-weight:800;display:grid;place-items:center}
+/* Home sign card (v3.16) */
+.homecard{color:#1F2430;background:#FFFFFF;font-family:var(--body)}
+.hcprev{border:2px solid var(--line);border-radius:16px;padding:18px;max-height:52vh;overflow:auto}
+.homecard h1{font-family:var(--display);font-size:1.7rem;margin:0}
+.homecard .hhead p{margin:4px 0 0}
+.hask{font-size:1.1rem;margin:10px 0 12px}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hcard{border:2px solid #1F2430;border-radius:14px;overflow:hidden;position:relative;break-inside:avoid}
+.hpic img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#FFFFFF}
+.hword{font-family:var(--display);font-weight:700;font-size:1.6rem;text-align:center;border-top:2px solid #1F2430;padding:6px;overflow-wrap:anywhere}
+.hsign{position:absolute;top:6px;right:6px;width:34%;border:2px solid #1F2430;border-radius:8px;overflow:hidden;background:#FFFFFF}
+.hsign img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.hsign span{display:block;font-size:.7rem;font-weight:700;text-align:center}
+.hnote{margin-top:14px;border-left:6px solid #E8833A;padding:6px 12px;background:#FCEFE4;border-radius:6px}.hnote p{margin:4px 0 0}
+.hback{margin-top:14px;border:2px dashed #8A8F9C;border-radius:12px;padding:10px 12px}
+.hlines{height:70px;background:repeating-linear-gradient(transparent 0 33px,#C9C3B5 33px 35px)}
+.hfoot{font-size:.8rem;color:#4E5565;text-align:right;margin:8px 0 0}
+@media print{
+  #print.homecard{padding:0}
+  #print.homecard h1{font-size:24pt;margin:0}
+  #print.homecard .hgrid{grid-template-columns:repeat(3,1fr);gap:10pt}
+  #print.homecard .hword{font-size:20pt}
+  #print.homecard .hask{font-size:14pt}
+  #print.homecard .hsign img,#print.homecard .hpic img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
